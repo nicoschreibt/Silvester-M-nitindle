@@ -136,7 +136,7 @@ LOCK = threading.Lock()
 # Rezepte verteilt. Danach kann sie freiwillig weitermachen, bis sie alle Paare gesehen hat.
 
 ZIEL = {"Fleisch": 2, "Fisch": 1, "Tofu": 1, "Gemüse": 2}   # so viele kommen ins Menü (nur Anzeige)
-DUELLE_PRO_PERSON = int(os.environ.get("DUELLE_PRO_PERSON", "40"))
+DUELLE_PRO_PERSON = int(os.environ.get("DUELLE_PRO_PERSON", "25"))
 
 
 def naechstes_duell(person, weiter=False):
