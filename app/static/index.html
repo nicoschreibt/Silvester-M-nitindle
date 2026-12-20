@@ -1513,6 +1513,17 @@ function hochkantGeaendert() {
 }
 hochkantMQ.addEventListener("change", hochkantGeaendert);
 
+/* Demo-Ende: ?menu springt direkt zur Menü-Enthüllung (mit den bisherigen Stimmen, es wird nichts gespeichert).
+   Trompeten brauchen einen ersten Fingertipp, darum wartet Rong Pu darauf. */
+function menueDemo() {
+  if (!person) person = "Gast";   // nur für die Anrede, wird nicht gespeichert
+  zeige("rangliste");
+  $("ranglisteInhalt").innerHTML = `<p class="leer" style="font-size:20px;margin-top:30vh">🎺 Tippen, und der Vorhang geht auf!</p>`;
+  $("zumDuell").style.visibility = "hidden";   // in der Demo wird nicht abgestimmt
+  setTimeout(() => baoSagt("Psst, {name}! Tipp irgendwo hin, dann enthülle ich das Silvestermenü. Mit allem Drum und Dran!", 60000), 800);
+  document.addEventListener("pointerdown", () => { tonCtx(); zeigeRangliste(true); }, { once: true });
+}
+
 /* ---------- Start ---------- */
 (async function start() {
   try {
@@ -1520,6 +1531,7 @@ hochkantMQ.addEventListener("change", hochkantGeaendert);
     d.rezepte.forEach((r) => (REZEPT[r.id] = r));
     START = d;
   } catch (e) { meldung("Server nicht erreichbar"); return; }
+  if (new URLSearchParams(location.search).has("menu")) return menueDemo();
   if (person) starteDuelle(); else nameAnsicht();
   if (hochkantMQ.matches) hochkantGeaendert();
 })();
