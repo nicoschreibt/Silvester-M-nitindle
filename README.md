@@ -8,6 +8,9 @@ Chinesisch-taiwanesisches Silvestermenü mit den Silvesterkochfreunden. Hier lie
 |---|---|
 | `README.md` | Diese Beschreibung |
 | `rezepte.csv` | Alle Rezepte mit mindestens einer Stimme (31 von 39), sortiert nach Stimmen |
+| `rezepte.md` | Dieselben Rezepte mit vollständigem Text (Zutaten, Zubereitung) |
+| `app/` | Die Swipe-App (Python-Server und Handy-Seite) |
+| `deploy/` | Installations- und Löschskript für Ubuntu |
 
 Stand der Abstimmung: 20.12.2026, 4 Personen (Bästulongo, Lisa, Nico, Olga).
 
@@ -30,3 +33,31 @@ Die Rezepte stammen aus Fuchsia Dunlops Hunan-Kochbuch und «The Food of Taiwan�
 
 - Abstimmungsseite: https://claude.ai/artifact/R6yt37dcmZ4Shf9Jk6W6Jv
 - Rezeptdokument: https://claude.ai/artifact/BmeRwQvu9pkCcsrHPCAKN4
+
+## Die App: Rezept-Duelle
+
+Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer zum linken Rezept wischt (oder «◀ Links» tippt), wählt das linke, nach rechts das rechte. «Weiss nicht» überspringt ein Duell, «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
+
+Es gibt 145 mögliche Duelle (Fleisch 105, Gemüse 28, Fisch 6, Tofu 6). Niemand muss alle machen: Rezepte, die jemand seltener gesehen hat, kommen zuerst.
+
+Lokal starten (Python 3, keine weiteren Pakete):
+
+```
+python3 app/server.py      # dann http://localhost:8080
+```
+
+## Installation auf dem Ubuntu-Server
+
+```
+git clone <repo-url> silvester-moenitindle
+cd silvester-moenitindle
+sudo ./deploy/install.sh
+```
+
+Das Skript installiert bei Bedarf `python3`, `cron` und `tzdata`, kopiert die App nach `/opt/silvester-moenitindle`, legt die Datenbank in `/var/lib/silvester-moenitindle` an und startet den systemd-Dienst `silvester-moenitindle` auf Port 8080 (anderer Port: `sudo PORT=8000 ./deploy/install.sh`).
+
+### Automatische Löschung am 1. Januar 2027
+
+Das Skript legt den Cronjob `/etc/cron.d/silvester-moenitindle-loeschen` an. Am **1. Januar 2027 um 00:01 Uhr Schweizer Zeit** entfernt er Dienst, App, Abstimmungsdaten, Systembenutzer, das geklonte Repo, den Cronjob selbst und das Löschskript. Läuft der Server in einer anderen Zeitzone (z. B. UTC), rechnet das Skript die Uhrzeit um. Weil cron kein Jahr kennt, prüft das Löschskript zusätzlich das Datum. Protokoll: `/var/log/silvester-moenitindle-loeschen.log`.
+
+Früher löschen: `sudo silvester-moenitindle-entfernen`

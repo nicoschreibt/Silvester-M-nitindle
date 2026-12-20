@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0d0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Silvester-Mönitindle</title>
+<style>
+  :root {
+    --bg: #2a0d0b; --bg2: #3d1411; --rot: #b3261e; --gold: #e8b04a; --gold2: #f5d58f;
+    --papier: #fbf4e6; --tinte: #2b1a14; --grau: #7d6a5e; --gruen: #2f7d4f;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg2), var(--bg)); color: var(--papier);
+    overscroll-behavior: none;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  .ansicht { display: none; min-height: 100dvh; flex-direction: column;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+  .ansicht.aktiv { display: flex; }
+
+  /* Name */
+  #name { justify-content: center; text-align: center; gap: 14px; }
+  .logo { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 54px; color: var(--gold); line-height: 1; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
+  .untertitel { color: var(--gold2); opacity: .85; margin: 0 0 8px; }
+  .namen { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .namen button, .knopf {
+    background: var(--papier); color: var(--tinte); border-radius: 999px; padding: 12px 20px; font-weight: 600;
+    box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  .namen button:active, .knopf:active { transform: translateY(1px); }
+  form.anderer { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+  form.anderer input { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: var(--papier);
+    border-radius: 999px; padding: 11px 16px; font: inherit; width: 12em; }
+  form.anderer input::placeholder { color: rgba(251,244,230,.55); }
+
+  /* Kopfzeile */
+  header { display: flex; align-items: center; gap: 10px; }
+  header .wer { font-weight: 700; }
+  header .wer small { display: block; font-weight: 400; color: var(--gold2); opacity: .8; font-size: 12px; }
+  header .rechts { margin-left: auto; display: flex; gap: 6px; }
+  .kleinknopf { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 7px 12px; font-size: 14px; }
+  .fortschritt { height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; margin: 10px 0 6px; overflow: hidden; }
+  .fortschritt div { height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+
+  /* Duell */
+  #duell { gap: 6px; }
+  .kategorie { text-align: center; color: var(--gold); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 13px; margin-top: 4px; }
+  .hinweis { text-align: center; color: rgba(251,244,230,.6); font-size: 13px; }
+  .buehne-rahmen { flex: 1; display: flex; align-items: stretch; position: relative; min-height: 380px; }
+  .buehne {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative;
+    background: var(--papier); color: var(--tinte); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45); touch-action: pan-y; user-select: none; -webkit-user-select: none;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  .buehne.ziehen { transition: none; }
+  .buehne.rein { animation: rein .28s ease-out; }
+  @keyframes rein { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  .seite { position: relative; padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .seite + .seite { border-left: 2px dashed rgba(179,38,30,.25); }
+  .seite .wahl {
+    position: absolute; inset: 0; background: rgba(47,125,79,.16); border: 4px solid var(--gruen); border-radius: 22px;
+    opacity: 0; pointer-events: none; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px;
+  }
+  .seite .wahl span { background: var(--gruen); color: #fff; font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+  .zeichen { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 30px; color: var(--rot); line-height: 1.15; word-break: break-all; min-height: 1.15em; }
+  .titel { font-weight: 800; font-size: 17px; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
+  .zusatz { color: var(--grau); font-style: italic; font-size: 13px; margin-top: -6px; }
+  .meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-top: auto; }
+  .meta .zeile { display: flex; gap: 6px; align-items: baseline; }
+  .chili { letter-spacing: 1px; }
+  .chili i { font-style: normal; opacity: .2; }
+  .chili i.an { opacity: 1; }
+  .warnung { color: #8a4b00; }
+  .rezeptknopf { margin-top: 6px; border: 1.5px solid var(--rot); color: var(--rot); border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 14px; }
+  .vs {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%;
+    background: var(--rot); color: var(--gold2); display: grid; place-items: center; font-weight: 900; font-size: 15px;
+    box-shadow: 0 0 0 4px var(--papier); pointer-events: none; z-index: 2;
+  }
+  .aktionen { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 10px; }
+  .aktionen .knopf { padding: 14px 10px; }
+  .aktionen .gross { background: var(--gold); color: var(--tinte); font-size: 16px; }
+  .aktionen .mitte { display: flex; flex-direction: column; gap: 6px; }
+  .fertig { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .fertig .gross { font-size: 64px; }
+
+  /* Rangliste */
+  #rangliste { gap: 12px; }
+  .umschalter { display: flex; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px; align-self: center; }
+  .umschalter button { padding: 8px 16px; border-radius: 999px; font-size: 14px; }
+  .umschalter button.an { background: var(--gold); color: var(--tinte); font-weight: 700; }
+  .gruppe h2 { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin: 10px 0 6px; }
+  .liste { background: var(--papier); color: var(--tinte); border-radius: 16px; overflow: hidden; }
+  .eintrag { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 12px; width: 100%; text-align: left; }
+  .eintrag + .eintrag { border-top: 1px solid rgba(43,26,20,.1); }
+  .eintrag .platz { font-weight: 800; color: var(--grau); text-align: center; }
+  .eintrag.erster .platz { color: var(--rot); }
+  .eintrag .n { font-weight: 650; font-size: 15px; line-height: 1.2; }
+  .eintrag .zahl { font-size: 12px; color: var(--grau); white-space: nowrap; }
+  .eintrag .balken { grid-column: 2 / 4; height: 5px; background: rgba(43,26,20,.08); border-radius: 5px; overflow: hidden; }
+  .eintrag .balken div { height: 100%; background: var(--rot); border-radius: 5px; }
+  .eintrag.erster .balken div { background: var(--gold); }
+  .leer { color: rgba(251,244,230,.7); text-align: center; }
+
+  /* Rezeptblatt */
+  .blatt-hg { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+  .blatt-hg.offen { opacity: 1; pointer-events: auto; }
+  .blatt {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 88dvh; overflow-y: auto; z-index: 11;
+    background: var(--papier); color: var(--tinte); border-radius: 22px 22px 0 0; padding: 8px 20px max(24px, env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .25s ease; max-width: 640px; margin: 0 auto; overscroll-behavior: contain;
+  }
+  .blatt.offen { transform: none; }
+  .blatt .griff { width: 44px; height: 5px; border-radius: 5px; background: rgba(43,26,20,.2); margin: 6px auto 10px; }
+  .blatt .zu { position: sticky; top: 0; float: right; background: var(--papier); border-radius: 999px; width: 36px; height: 36px; font-size: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .blatt h3 { margin: 0 0 4px; font-size: 21px; line-height: 1.2; }
+  .blatt h4 { margin: 18px 0 6px; color: var(--rot); }
+  .blatt p, .blatt li { line-height: 1.5; font-size: 15px; }
+  .blatt ul, .blatt ol { padding-left: 1.3em; margin: 6px 0; }
+  .blatt li { margin: 3px 0; }
+
+  .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .meldung.an { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<section id="name" class="ansicht">
+  <div class="logo">除夕</div>
+  <h1>Silvester-Mönitindle</h1>
+  <p class="untertitel">Immer zwei Rezepte im Duell. Wisch zu dem, das du lieber kochen willst.</p>
+  <p>Wer bist du?</p>
+  <div class="namen" id="namen"></div>
+  <form class="anderer" id="andererName">
+    <input id="nameFeld" maxlength="40" placeholder="Anderer Name" autocomplete="name">
+    <button class="knopf" type="submit">Los</button>
+  </form>
+</section>
+
+<section id="duell" class="ansicht">
+  <header>
+    <div class="wer"><span id="werName"></span><small id="zaehler"></small></div>
+    <div class="rechts">
+      <button class="kleinknopf" id="zurRangliste">Rangliste</button>
+      <button class="kleinknopf" id="wechseln" aria-label="Name wechseln">👤</button>
+    </div>
+  </header>
+  <div class="fortschritt"><div id="balken"></div></div>
+  <div class="kategorie" id="kategorie"></div>
+  <div class="hinweis" id="hinweis">← wischen zum Favoriten →</div>
+  <div class="buehne-rahmen" id="rahmen">
+    <div class="buehne" id="buehne"></div>
+  </div>
+  <div class="fertig" id="fertig">
+    <div class="gross">🎉</div>
+    <h1>Alles entschieden!</h1>
+    <p>Du hast alle Duelle durch. Schau, was gewinnt.</p>
+    <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
+  </div>
+  <div class="aktionen" id="aktionen">
+    <button class="knopf gross" id="wahlLinks">◀ Links</button>
+    <div class="mitte">
+      <button class="kleinknopf" id="ueberspringen">Weiss nicht</button>
+      <button class="kleinknopf" id="zurueck">↶ Zurück</button>
+    </div>
+    <button class="knopf gross" id="wahlRechts">Rechts ▶</button>
+  </div>
+</section>
+
+<section id="rangliste" class="ansicht">
+  <header>
+    <button class="kleinknopf" id="zumDuell">← Weiter swipen</button>
+  </header>
+  <div class="umschalter">
+    <button id="filterAlle" class="an">Alle</button>
+    <button id="filterIch">Nur ich</button>
+  </div>
+  <div id="ranglisteInhalt"></div>
+</section>
+
+<div class="blatt-hg" id="blattHg"></div>
+<article class="blatt" id="blatt" role="dialog" aria-modal="true" aria-label="Rezept">
+  <div class="griff"></div>
+  <button class="zu" id="blattZu" aria-label="Schliessen">×</button>
+  <div id="blattInhalt"></div>
+</article>
+<div class="meldung" id="meldung"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SPEICHER = "moenitindle-person";
+
+let REZEPT = {}, PERSONEN = [], person = localStorage.getItem(SPEICHER) || "";
+let duell = null, beschaeftigt = false, nurIch = false;
+
+async function api(pfad, daten) {
+  const opt = daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) } : {};
+  const r = await fetch(pfad, opt);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fehler || "Serverfehler");
+  return r.json();
+}
+
+function meldung(text) {
+  const m = $("meldung"); m.textContent = text; m.classList.add("an");
+  clearTimeout(meldung.t); meldung.t = setTimeout(() => m.classList.remove("an"), 2200);
+}
+
+function zeige(id) {
+  document.querySelectorAll(".ansicht").forEach((el) => el.classList.toggle("aktiv", el.id === id));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Name ---------- */
+function nameAnsicht() {
+  $("namen").innerHTML = PERSONEN.map((n) => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
+  zeige("name");
+}
+$("namen").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setzePerson(b.dataset.name); });
+$("andererName").addEventListener("submit", (e) => { e.preventDefault(); const n = $("nameFeld").value.trim(); if (n) setzePerson(n); });
+$("wechseln").addEventListener("click", nameAnsicht);
+
+function setzePerson(n) {
+  person = n.replace(/\s+/g, " ").slice(0, 40);
+  localStorage.setItem(SPEICHER, person);
+  $("werName").textContent = person;
+  starteDuelle();
+}
+
+/* ---------- Duell ---------- */
+function chili(stufe) {
+  return `<span class="chili" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">🌶</i>`).join("")}</span>`;
+}
+
+function seiteHtml(r, seite) {
+  const zusatz = r.zusatz && !/^[㐀-鿿\s]+$/.test(r.zusatz) ? `<div class="zusatz">${esc(r.zusatz)}</div>` : "";
+  const schwer = r.schwer_erhaeltlich ? `<div class="zeile warnung">⚠ <span>Schwer erhältlich: ${esc(r.schwer_erhaeltlich)}</span></div>` : "";
+  return `<div class="seite" data-seite="${seite}">
+    <div class="wahl"><span>✓ Das!</span></div>
+    <div class="zeichen">${esc(r.zeichen)}</div>
+    <div class="titel">${esc(r.titel)}</div>${zusatz}
+    <div class="meta">
+      <div class="zeile">⏱ <span>${r.aktiv_min} Min. aktiv${r.passiv_min ? ` + ${r.passiv_min} passiv` : ""}</span></div>
+      <div class="zeile">${chili(r.schaerfe)} <span>${esc(r.schaerfe_text)}</span></div>
+      ${schwer}
+      <button class="rezeptknopf" data-rezept="${esc(r.id)}">Rezept ansehen</button>
+    </div>
+  </div>`;
+}
+
+function zeigeDuell(d) {
+  duell = d;
+  const b = $("buehne");
+  b.className = "buehne"; b.style.transform = ""; b.style.opacity = "";
+  const L = REZEPT[d.links], R = REZEPT[d.rechts];
+  b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs">VS</div>`;
+  $("kategorie").textContent = L.kategorie;
+  void b.offsetWidth; b.classList.add("rein");
+}
+
+function zaehler(erledigt, total) {
+  $("zaehler").textContent = `${erledigt} von ${total} Duellen`;
+  $("balken").style.width = `${Math.min(100, (100 * erledigt) / total)}%`;
+}
+
+function fertigZustand(fertig) {
+  $("fertig").style.display = fertig ? "flex" : "none";
+  ["rahmen", "aktionen", "kategorie", "hinweis"].forEach((id) => ($(id).style.display = fertig ? "none" : ""));
+}
+
+async function ladeDuell() {
+  const r = await api(`/api/duell?person=${encodeURIComponent(person)}`);
+  zaehler(r.erledigt, r.total);
+  fertigZustand(!r.duell);
+  if (r.duell) zeigeDuell(r.duell);
+}
+
+async function starteDuelle() {
+  $("werName").textContent = person;
+  zeige("duell");
+  try { await ladeDuell(); } catch (e) { meldung(e.message); }
+}
+
+async function entscheide(seite) {
+  if (!duell || beschaeftigt) return;
+  beschaeftigt = true;
+  const b = $("buehne");
+  const gewinner = seite === "links" ? duell.links : seite === "rechts" ? duell.rechts : null;
+  const richtung = seite === "links" ? -1 : seite === "rechts" ? 1 : 0;
+  markiere(richtung);
+  b.classList.remove("ziehen", "rein");
+  b.style.transform = richtung ? `translateX(${richtung * 120}vw) rotate(${richtung * 18}deg)` : "translateY(-30px) scale(.9)";
+  b.style.opacity = "0";
+  try {
+    await Promise.all([api("/api/stimme", { person, links: duell.links, rechts: duell.rechts, gewinner }), new Promise((r) => setTimeout(r, 220))]);
+    await ladeDuell();
+  } catch (e) {
+    meldung(e.message);
+    zeigeDuell(duell);
+  } finally {
+    beschaeftigt = false;
+  }
+}
+
+async function rueckgaengig() {
+  if (beschaeftigt) return;
+  beschaeftigt = true;
+  try {
+    const r = await api("/api/rueckgaengig", { person });
+    if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
+    const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
+    zaehler(z.erledigt, z.total);
+    fertigZustand(false);
+    zeigeDuell(r.duell);
+    meldung("Letzte Wahl zurückgenommen");
+  } catch (e) { meldung(e.message); }
+  finally { beschaeftigt = false; }
+}
+
+function markiere(dx) {
+  const st = Math.max(-1, Math.min(1, dx / 110));
+  const [l, r] = $("buehne").querySelectorAll(".wahl");
+  if (l) l.style.opacity = Math.max(0, -st);
+  if (r) r.style.opacity = Math.max(0, st);
+}
+
+/* Wischen */
+(function wischen() {
+  const b = $("buehne");
+  let start = null, dx = 0, zieht = false, klickSperre = false;
+  b.addEventListener("pointerdown", (e) => {
+    if (beschaeftigt || !duell || (e.pointerType === "mouse" && e.button !== 0)) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId }; dx = 0; zieht = false;
+  });
+  b.addEventListener("pointermove", (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!zieht) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        zieht = true; b.setPointerCapture(e.pointerId); b.classList.remove("rein"); b.classList.add("ziehen");
+      } else if (Math.abs(dy) > 12) { start = null; return; }
+      else return;
+    }
+    b.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    markiere(dx);
+  });
+  const ende = (e) => {
+    if (!start || e.pointerId !== start.id) return;
+    start = null;
+    if (!zieht) return;
+    klickSperre = true; setTimeout(() => (klickSperre = false), 50);
+    b.classList.remove("ziehen");
+    if (Math.abs(dx) > Math.min(110, b.offsetWidth * 0.25) && e.type === "pointerup") {
+      entscheide(dx < 0 ? "links" : "rechts");
+    } else {
+      b.style.transform = ""; markiere(0);
+    }
+  };
+  b.addEventListener("pointerup", ende);
+  b.addEventListener("pointercancel", ende);
+  b.addEventListener("click", (e) => {
+    if (klickSperre) { e.stopPropagation(); e.preventDefault(); return; }
+    const k = e.target.closest(".rezeptknopf");
+    if (k) zeigeRezept(k.dataset.rezept);
+  }, true);
+})();
+
+$("wahlLinks").addEventListener("click", () => entscheide("links"));
+$("wahlRechts").addEventListener("click", () => entscheide("rechts"));
+$("ueberspringen").addEventListener("click", () => entscheide(null));
+$("zurueck").addEventListener("click", rueckgaengig);
+document.addEventListener("keydown", (e) => {
+  if (!$("duell").classList.contains("aktiv") || $("blatt").classList.contains("offen")) {
+    if (e.key === "Escape") schliesseRezept();
+    return;
+  }
+  if (e.key === "ArrowLeft") entscheide("links");
+  else if (e.key === "ArrowRight") entscheide("rechts");
+  else if (e.key === "ArrowDown") entscheide(null);
+  else if (e.key === "Backspace") rueckgaengig();
+});
+
+/* ---------- Rezeptblatt ---------- */
+function markdown(md) {
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  let html = "", liste = null;
+  const schliesse = () => { if (liste) { html += `</${liste}>`; liste = null; } };
+  for (const roh of md.split("\n")) {
+    const z = roh.trim();
+    let m;
+    if (!z) { schliesse(); continue; }
+    if ((m = z.match(/^\*\*(.+)\*\*$/))) { schliesse(); html += `<h4>${esc(m[1])}</h4>`; }
+    else if ((m = z.match(/^[-*] (.*)$/))) { if (liste !== "ul") { schliesse(); html += "<ul>"; liste = "ul"; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = z.match(/^\d+\. (.*)$/))) { if (liste !== "ol") { schliesse(); html += "<ol>"; liste = "ol"; } html += `<li>${inline(m[1])}</li>`; }
+    else { schliesse(); html += `<p>${inline(z)}</p>`; }
+  }
+  schliesse();
+  return html;
+}
+
+function zeigeRezept(id) {
+  const r = REZEPT[id]; if (!r) return;
+  $("blattInhalt").innerHTML = `<h3>${esc(r.name)}</h3>
+    <p style="color:var(--grau);margin:0">${esc(r.kategorie)} · ⏱ ${r.aktiv_min} + ${r.passiv_min} Min. · ${esc(r.schaerfe_text)}</p>
+    ${markdown(r.text || "Kein Rezepttext vorhanden.")}`;
+  $("blatt").scrollTop = 0;
+  $("blatt").classList.add("offen"); $("blattHg").classList.add("offen");
+}
+function schliesseRezept() { $("blatt").classList.remove("offen"); $("blattHg").classList.remove("offen"); }
+$("blattZu").addEventListener("click", schliesseRezept);
+$("blattHg").addEventListener("click", schliesseRezept);
+
+/* ---------- Rangliste ---------- */
+async function zeigeRangliste() {
+  zeige("rangliste");
+  $("ranglisteInhalt").innerHTML = `<p class="leer">Lädt …</p>`;
+  try {
+    const d = await api(`/api/rangliste${nurIch ? `?person=${encodeURIComponent(person)}` : ""}`);
+    if (!d.stimmen) { $("ranglisteInhalt").innerHTML = `<p class="leer">Noch keine Stimmen.</p>`; return; }
+    const wer = nurIch ? `Deine ${d.stimmen} Entscheidungen` : `${d.stimmen} Entscheidungen von ${d.teilnehmende.map(esc).join(", ")}`;
+    $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, liste]) => `
+      <div class="gruppe"><h2>${esc(kat)}</h2><div class="liste">
+        ${liste.map((e, i) => `<button class="eintrag${i === 0 && e.duelle ? " erster" : ""}" data-rezept="${esc(e.id)}">
+          <span class="platz">${i + 1}</span>
+          <span class="n">${esc(REZEPT[e.id].titel)}</span>
+          <span class="zahl">${e.siege} / ${e.duelle}</span>
+          <span class="balken"><div style="width:${Math.round(e.quote * 100)}%"></div></span>
+        </button>`).join("")}
+      </div></div>`).join("");
+  } catch (e) { $("ranglisteInhalt").innerHTML = `<p class="leer">${esc(e.message)}</p>`; }
+}
+$("ranglisteInhalt").addEventListener("click", (e) => { const b = e.target.closest("[data-rezept]"); if (b) zeigeRezept(b.dataset.rezept); });
+$("zurRangliste").addEventListener("click", zeigeRangliste);
+$("fertigRangliste").addEventListener("click", zeigeRangliste);
+$("zumDuell").addEventListener("click", starteDuelle);
+$("filterAlle").addEventListener("click", () => { nurIch = false; $("filterAlle").classList.add("an"); $("filterIch").classList.remove("an"); zeigeRangliste(); });
+$("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").classList.add("an"); $("filterAlle").classList.remove("an"); zeigeRangliste(); });
+
+/* ---------- Start ---------- */
+(async function start() {
+  try {
+    const d = await api("/api/start");
+    d.rezepte.forEach((r) => (REZEPT[r.id] = r));
+    PERSONEN = d.personen;
+  } catch (e) { meldung("Server nicht erreichbar"); return; }
+  if (person) starteDuelle(); else nameAnsicht();
+})();
+</script>
+</body>
+</html>
