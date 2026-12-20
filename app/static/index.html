@@ -193,6 +193,11 @@
     padding: 10px 14px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35);
     opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 0; transition: opacity .2s, transform .2s; pointer-events: none; }
   .sprechblase.an { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+  /* Zipfel zu Rong Pu: normal links (er steht links daneben), beim Rezept oben (er steht darüber) */
+  .sprechblase::before { content: ""; position: absolute; width: 12px; height: 12px; background: var(--papier);
+    border-left: 1px solid var(--gold); border-bottom: 1px solid var(--gold); transform: rotate(45deg); left: -7px; top: 12px; }
+  .sprechblase.unten { transform-origin: var(--zipfel, 20px) 0; }
+  .sprechblase.unten::before { border-bottom: 0; border-top: 1px solid var(--gold); top: -7px; left: var(--zipfel, 20px); }
 
 
   /* ===== Corporate Design: Yuefenpai-Plakat, Shanghai 1900 ===== */
@@ -349,6 +354,7 @@
   .drehen #querKnopf { display: none; }
   .drehen.kann-sperren #querKnopf { display: inline-block; }
   @media (orientation: portrait) and (pointer: coarse) { .drehen { display: flex; } }
+  body.hochkant .bao, body.hochkant .sprechblase { z-index: 31; }   /* Rong Pu steht vor dem Dreh-Hinweis */
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -483,6 +489,7 @@ $("andererName").addEventListener("submit", (e) => { e.preventDefault(); const n
 // Sperren geht nur auf Android (Chrome) und nur im Vollbild; iPhones können es nicht.
 const kannSperren = !!(screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen);
 const istTouch = matchMedia("(pointer: coarse)").matches;
+const hochkantMQ = matchMedia("(orientation: portrait) and (pointer: coarse)");   // Smartphone hochkant
 if (kannSperren) $("drehen").classList.add("kann-sperren");
 
 async function querSperren() {
@@ -892,6 +899,7 @@ const anrede = () => `${person}-San`;
 function baoSagt(text, dauer = 6500) {
   const b = $("sprechblase");
   b.removeAttribute("style");
+  b.classList.remove("unten");
   b.textContent = text.replaceAll("{name}", anrede());
   b.classList.add("an");
   clearTimeout(bao.timer);
@@ -940,22 +948,27 @@ function baoZielBei(seite) {
   return { x: s.left + s.width / 2 - r.width / 2 - heimX, y: s.top - r.height * 0.55 - heimY, s, h: r.height };
 }
 
-function blaseBei(text, s, unten) {
-  const b = $("sprechblase");
+function blaseBei(text, s) {
+  // Sprechblase direkt unter Rong Pu, mit Zipfel zu ihm hinauf
+  const b = $("sprechblase"), r = $("bao").getBoundingClientRect();
   b.textContent = text;
-  Object.assign(b.style, { left: `${s.left + 10}px`, top: "auto", bottom: `${window.innerHeight - unten + 12}px`,
-    maxWidth: `${Math.max(140, s.width - 20)}px`, borderRadius: "16px", fontWeight: "600" });
+  const breite = Math.max(140, Math.min(s.width - 20, 320));
+  const mitte = r.left + r.width / 2;
+  const links = Math.max(s.left + 10, Math.min(mitte - breite / 2, s.right - 10 - breite));
+  Object.assign(b.style, { left: `${links}px`, top: `${r.bottom + 8}px`, bottom: "auto", width: `${breite}px`,
+    maxWidth: "none", borderRadius: "14px", fontWeight: "600" });
+  b.style.setProperty("--zipfel", `${Math.max(10, Math.min(breite - 22, mitte - links - 6))}px`);
   clearTimeout(bao.timer);
-  b.classList.add("an");
+  b.classList.add("an", "unten");
 }
 function blaseWeg() {
   const b = $("sprechblase");
-  b.classList.remove("an");
-  setTimeout(() => { if (!b.classList.contains("an")) b.removeAttribute("style"); }, 250);
+  b.classList.remove("an");   // Position bleibt, bis die nächste Blase sie setzt
 }
 function enthuelle(seite) { seite.querySelectorAll(".verborgen").forEach((el) => el.classList.remove("verborgen")); }
 
 async function baoAuftritt() {
+  if (hochkantMQ.matches) { bao.unterwegs = false; return; }   // erst, wenn das Handy quer ist
   const nr = ++auftrittNr;
   const lebt = () => nr === auftrittNr && $("duell").classList.contains("aktiv");
   bao.unterwegs = true;
@@ -977,15 +990,15 @@ async function baoAuftritt() {
   for (const seite of $("buehne").querySelectorAll(".seite")) {
     if (!lebt()) return;
     const ziel = baoZielBei(seite);
-    await baoSpringe(ziel.x, ziel.y);
+    await baoSpringe(ziel.x, ziel.y, 320);
     if (!lebt()) return;
     const satz = seite.querySelector(".anpreisung").textContent;
-    blaseBei(satz, ziel.s, seite.querySelector(".bild").getBoundingClientRect().bottom);
-    await pause(Math.min(3800, 1400 + satz.length * 30));
+    blaseBei(satz, ziel.s);
+    await pause(Math.min(2700, 900 + satz.length * 20));
     if (!lebt()) return;
     blaseWeg();
     enthuelle(seite);
-    await pause(450);
+    await pause(100);
   }
   if (!lebt()) return;
   await pause(1500);
@@ -1032,7 +1045,7 @@ let faktStapel = [];
 function planeFunFact() {
   clearTimeout(bao.faktTimer);
   bao.faktTimer = setTimeout(() => {
-    const frei = $("duell").classList.contains("aktiv") && !bao.unterwegs && !document.hidden
+    const frei = $("duell").classList.contains("aktiv") && !bao.unterwegs && !document.hidden && !hochkantMQ.matches
       && !$("sprechblase").classList.contains("an") && !$("blatt").classList.contains("offen");
     if (frei) {
       if (!faktStapel.length) faktStapel = [...BAO_FAKTEN].sort(() => Math.random() - 0.5);
@@ -1069,6 +1082,42 @@ function baoAbbrechen() {
 }
 $("sprechblase").addEventListener("click", () => $("sprechblase").classList.remove("an"));
 
+/* ---------- Rong Pu besteht aufs Querformat ---------- */
+const DREH_SAETZE = [
+  "Hallo! Ich bin Rong Pu. Bitte dreh dein Handy ins Querformat, sonst passen die zwei Rezepte nicht nebeneinander.",
+  "Ich bestehe darauf: Querformat, bitte! Ein alter Meister kocht nicht hochkant.",
+  "Meine Geduld ist lang wie eine Nudel, aber nicht unendlich. Dreh das Handy!",
+  "Rong Pu wartet. Rong Pu wartet sehr geduldig. Rong Pu dreht sich gleich selbst. 🔄",
+  "Dreht sich nichts? Dann ist die automatische Drehung gesperrt. Entsperre sie kurz in den Schnelleinstellungen.",
+];
+let drehNr = 0, drehTimer = null;
+function drehMahnung() {
+  clearTimeout(drehTimer);
+  if (!hochkantMQ.matches) return;
+  // zuerst die Bitte, danach beharrlich und reihum die Mahnungen
+  const i = drehNr === 0 ? 0 : 1 + ((drehNr - 1) % (DREH_SAETZE.length - 1));
+  drehNr++;
+  baoJubelt();
+  baoSagt(DREH_SAETZE[i], 7000);
+  drehTimer = setTimeout(drehMahnung, 9000);
+}
+function hochkantGeaendert() {
+  document.body.classList.toggle("hochkant", hochkantMQ.matches);
+  clearTimeout(drehTimer);
+  if (hochkantMQ.matches) {
+    baoAbbrechen();
+    drehTimer = setTimeout(drehMahnung, 800);
+    return;
+  }
+  if (drehNr) {
+    baoJubelt();
+    baoSagt(drehNr > 1 ? "Na also! Warum nicht gleich so?" : "Sehr gut, viel besser so!", 3000);
+  }
+  // Ein unterbrochener Auftritt geht weiter, sobald das Handy quer ist
+  if ($("duell").classList.contains("aktiv") && $("buehne").classList.contains("bildphase")) setTimeout(baoAuftritt, drehNr ? 2500 : 300);
+}
+hochkantMQ.addEventListener("change", hochkantGeaendert);
+
 /* ---------- Start ---------- */
 (async function start() {
   try {
@@ -1077,6 +1126,7 @@ $("sprechblase").addEventListener("click", () => $("sprechblase").classList.remo
     START = d;
   } catch (e) { meldung("Server nicht erreichbar"); return; }
   if (person) starteDuelle(); else nameAnsicht();
+  if (hochkantMQ.matches) hochkantGeaendert();
 })();
 </script>
 </body>
