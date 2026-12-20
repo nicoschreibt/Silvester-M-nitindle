@@ -340,7 +340,7 @@
   .rezeptknopf { font-size: 15.5px; }
   .bild .anpreisung { font-size: 14.5px; }
   .stempel i { width: 17px; height: 17px; font-size: 11px; }
-  .sprechblase { font-size: 15.5px; }
+  .sprechblase { font-size: 21px; line-height: 1.3; max-width: min(440px, calc(100vw - 116px)); }
   .kleinknopf { font-size: 15px; }
   .eintrag .n { font-size: 16.5px; }
   .eintrag .zahl { font-size: 13px; }
@@ -375,7 +375,8 @@
     .fertig h1 { font-size: 19px; margin: 0; }
     #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
     .bao { width: 60px; height: 60px; top: max(0px, env(safe-area-inset-top)); }
-    .sprechblase { left: max(74px, calc(env(safe-area-inset-left) + 68px)); top: max(28px, calc(env(safe-area-inset-top) + 24px)); }
+    .sprechblase { left: max(74px, calc(env(safe-area-inset-left) + 68px)); top: max(28px, calc(env(safe-area-inset-top) + 24px));
+      font-size: 19px; padding: 8px 12px; max-width: min(460px, calc(100vw - 96px)); }
     #name.aktiv { flex-direction: row; align-items: center; gap: 28px; }
     .plakat { --plakat-h: 84dvh; --plakat-b: 55vw; }
     .logo { font-size: 30px; }
@@ -570,12 +571,23 @@ const istTouch = matchMedia("(pointer: coarse)").matches;
 const hochkantMQ = matchMedia("(orientation: portrait) and (pointer: coarse)");   // Smartphone hochkant
 if (kannSperren) $("drehen").classList.add("kann-sperren");
 
+// Vollbild auf dem Smartphone: geht nur nach einem Antippen, darum bei jedem Tippen nachholen.
+function vollbildAn() {
+  const d = document.documentElement;
+  if (!istTouch || document.fullscreenElement || document.webkitFullscreenElement) return Promise.resolve();
+  const f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f) return Promise.resolve();   // iPhone: kein Vollbild für Webseiten (nur über «Zum Home-Bildschirm»)
+  try { return Promise.resolve(f.call(d, { navigationUI: "hide" })).catch(() => {}); } catch (e) { return Promise.resolve(); }
+}
+document.addEventListener("click", vollbildAn, true);
+document.addEventListener("touchend", vollbildAn, { capture: true, passive: true });
+
 async function querSperren() {
-  if (!kannSperren || !istTouch) return;
-  try {
-    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-    await screen.orientation.lock("landscape");
-  } catch (e) { /* Browser erlaubt es nicht: der Hinweis zum Drehen bleibt */ }
+  if (!istTouch) return;
+  await vollbildAn();
+  if (!kannSperren) return;
+  try { await screen.orientation.lock("landscape"); }
+  catch (e) { /* Browser erlaubt es nicht: der Hinweis zum Drehen bleibt */ }
 }
 $("querKnopf").addEventListener("click", querSperren);
 
@@ -1121,7 +1133,7 @@ function blaseBei(text, s) {
   // Sprechblase direkt unter Rong Pu, mit Zipfel zu ihm hinauf
   const b = $("sprechblase"), r = $("bao").getBoundingClientRect();
   b.textContent = text;
-  const breite = Math.max(140, Math.min(s.width - 20, 320));
+  const breite = Math.max(160, Math.min(s.width - 20, 420));
   const mitte = r.left + r.width / 2;
   const links = Math.max(s.left + 10, Math.min(mitte - breite / 2, s.right - 10 - breite));
   Object.assign(b.style, { left: `${links}px`, top: `${r.bottom + 8}px`, bottom: "auto", width: `${breite}px`,
@@ -1141,36 +1153,38 @@ async function baoAuftritt() {
   const nr = ++auftrittNr;
   const lebt = () => nr === auftrittNr && $("duell").classList.contains("aktiv");
   bao.unterwegs = true;
-  await pause(700);   // zuerst die Seite, wie sie ist
+  // Beim allerersten Duell gemütlicher, damit man alles mitbekommt; danach wieder flott.
+  const gemuetlich = !erledigtBisher && !bao.erklaert;
+  await pause(gemuetlich ? 1400 : 700);   // zuerst die Seite, wie sie ist
   if (lebt() && bao.hallo) {
     bao.hallo = false;
     if (erledigtBisher) {
       const rest = duellZiel - erledigtBisher;
-      baoSagt(rest > 0 ? `Willkommen zurück, {name}! Noch ${rest} Duelle, dann lese ich dir dein Sternzeichen.` : "Willkommen zurück, {name}! Weiter geht's.", 3400);
-      await pause(3200);
+      baoSagt(rest > 0 ? `Willkommen zurück, {name}! Noch ${rest} Duelle, dann lese ich dir dein Sternzeichen.` : "Willkommen zurück, {name}! Weiter geht's.", 4200);
+      await pause(4000);
     } else {
-      baoSagt(`Hallo {name}! Heute warten ${duellZiel} Duelle auf dich. Und keine Sorge, niemand verhungert: Als Vorspeise kredenzt Andi eine Peking-Ente! 🦆`, 7000);
-      await pause(6800);
+      baoSagt(`Hallo {name}! Heute warten ${duellZiel} Duelle auf dich. Und keine Sorge, niemand verhungert: Als Vorspeise kredenzt Andi eine Peking-Ente! 🦆`, 9500);
+      await pause(9300);
       if (!lebt()) return;
-      baoSagt("Schau mal, was als Erstes gegeneinander antritt:", 2400);
-      await pause(2200);
+      baoSagt("Schau mal, was als Erstes gegeneinander antritt:", 3400);
+      await pause(3200);
     }
   }
   for (const seite of $("buehne").querySelectorAll(".seite")) {
     if (!lebt()) return;
     const ziel = baoZielBei(seite);
-    await baoSpringe(ziel.x, ziel.y, 200);
+    await baoSpringe(ziel.x, ziel.y, gemuetlich ? 450 : 200);
     if (!lebt()) return;
     const satz = seite.querySelector(".anpreisung").textContent;
     blaseBei(satz, ziel.s);
-    await pause(Math.min(1400, 450 + satz.length * 9));
+    await pause(gemuetlich ? Math.min(3600, 1200 + satz.length * 22) : Math.min(1400, 450 + satz.length * 9));
     if (!lebt()) return;
     blaseWeg();
     enthuelle(seite);
-    await pause(100);
+    await pause(gemuetlich ? 500 : 100);
   }
   if (!lebt()) return;
-  await pause(1500);
+  await pause(gemuetlich ? 2500 : 1500);
   if (!lebt()) return;
   zuDaten();
   await baoSpringe(0, 0);
@@ -1201,8 +1215,8 @@ async function baoZeigtWischen(lebt) {
   bao.unterwegs = true;
   const dauer = wenigBewegung ? 0 : 900;
   try {
-    baoSagt("Jetzt bist du dran, {name}! Aber zuerst zeige ich dir, wie es geht:", 3000);
-    await pause(2600);
+    baoSagt("Jetzt bist du dran, {name}! Aber zuerst zeige ich dir, wie es geht:", 3800);
+    await pause(3600);
     for (const [richtung, seiteName, text] of [
       [-1, "links", "Nach LINKS wischen: Du wählst das linke Gericht. 👈"],
       [1, "rechts", "Nach RECHTS wischen: Du wählst das rechte Gericht. 👉"],
@@ -1225,7 +1239,7 @@ async function baoZeigtWischen(lebt) {
       hand.style.transform = `translateX(${weg}px) rotate(${richtung * 12}deg)`;
       await pause(dauer * 0.6);
       markiere(richtung * 120);   // Stempel erscheint, wie beim echten Wischen
-      await pause(1700);
+      await pause(2400);
       if (!lebt()) return;
       b.style.transform = ""; hand.style.transform = ""; hand.classList.remove("an");
       markiere(0);
