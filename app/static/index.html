@@ -133,10 +133,8 @@
   .menuepunkt .kat { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--rot); font-weight: 800; }
   .menuepunkt .n { font-weight: 700; font-size: 14px; line-height: 1.2; }
   .gruppe h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--gold2); opacity: .85; margin-left: 6px; }
-  .eintrag.raus { opacity: .45; }
-  .eintrag.raus .n { text-decoration: line-through; }
-  .eintrag.gewaehlt .platz { color: var(--gruen); }
-  .eintrag.gewaehlt .balken div { background: var(--gruen); }
+  .eintrag.vorne .platz { color: var(--gruen); }
+  .eintrag.vorne .balken div { background: var(--gruen); }
 
   /* Rangliste */
   #rangliste { gap: 12px; }
@@ -256,10 +254,43 @@
   .sprechblase { border: 1px solid var(--gold); border-radius: 2px 10px 10px 10px; }
   .liste, .menuepunkt { border-radius: 10px; border: 1px solid var(--gold); }
   .gruppe h2 .cn { font-size: 16px; letter-spacing: 0; margin-right: 6px; }
-  .eintrag.gewaehlt .platz { color: var(--gold); }
-  .eintrag.gewaehlt .balken div { background: var(--gold); }
+  .eintrag.vorne .platz { color: var(--gold); }
+  .eintrag.vorne .balken div { background: var(--gold); }
   .blatt { border-top: 3px double var(--gold); }
   .fertig h1 .cn { color: var(--gold); margin-right: 8px; }
+
+  /* Farbe je Kategorie */
+  [data-kat] { --kat: #A6341F; --kat-hell: #F0896B; }
+  [data-kat="Fisch"]  { --kat: #1F6F8B; --kat-hell: #86CBE3; }
+  [data-kat="Tofu"]   { --kat: #9C7420; --kat-hell: #EBCB72; }
+  [data-kat="Gemüse"] { --kat: #4C7D2A; --kat-hell: #A9D67C; }
+  #duell[data-kat] .kategorie { color: var(--kat-hell); }
+  #duell[data-kat] .buehne { border-color: var(--kat);
+    background: radial-gradient(120% 100% at 50% 35%, #f8eedb, color-mix(in srgb, #ead8b6 80%, var(--kat)));
+    box-shadow: inset 0 0 0 5px var(--papier), inset 0 0 0 7px var(--kat), 0 18px 40px rgba(0,0,0,.5); }
+  #duell[data-kat] .vs { background: var(--kat); }
+  #duell[data-kat] .zeichen { color: var(--kat); }
+  .bild[data-kat] { border-color: var(--kat); }
+  .menuepunkt[data-kat] { border-color: var(--kat); box-shadow: inset 0 4px 0 var(--kat); }
+  .menuepunkt[data-kat] .kat { color: var(--kat); }
+  .gruppe[data-kat] h2 { color: var(--kat-hell); }
+  .gruppe[data-kat] .liste { border-color: var(--kat); }
+
+  /* Rong Pus Sternzeichen-Lesung */
+  .horoskop { background: var(--papier); color: var(--tinte); border: 1px solid var(--gold); border-radius: 10px;
+    box-shadow: inset 0 0 0 4px var(--papier), inset 0 0 0 5px var(--rot), 0 10px 24px rgba(0,0,0,.4);
+    padding: 14px 18px; max-width: 640px; width: 100%; margin: 14px auto 0; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+  .hk-kopf { display: flex; align-items: center; gap: 12px; }
+  .hk-emoji { font-size: 46px; line-height: 1; }
+  .hk-kopf small { color: var(--grau); text-transform: uppercase; letter-spacing: 1.5px; font-size: 12px; font-weight: 700; }
+  .hk-kopf h2 { margin: 0; font-size: 25px; color: var(--rot); }
+  .fertig .horoskop p { color: var(--tinte); line-height: 1.4; }
+  .fertig .horoskop .hk-extra { color: var(--gruen); font-size: 15.5px; }
+  .horoskop dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; font-size: 15px; }
+  .horoskop dt { display: inline; color: var(--grau); }
+  .horoskop dt::after { content: ": "; }
+  .horoskop dd { display: inline; margin: 0; font-weight: 700; }
+  .hk-fuss { color: var(--grau); font-size: 12.5px; font-style: italic; }
 
   /* Etwas grössere Schrift überall */
   body { font-size: 17px; }
@@ -348,7 +379,7 @@
   <div class="fertig" id="fertig">
     <div id="fertigInhalt"></div>
     <div class="fertig-knoepfe">
-      <button class="kleinknopf" id="nochmals">Nochmals schauen</button>
+      <button class="kleinknopf" id="nochmals">Weiter swipen</button>
       <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
     </div>
   </div>
@@ -527,61 +558,136 @@ function zeigeDuell(d) {
   const L = REZEPT[d.links], R = REZEPT[d.rechts];
   b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs"><b>对</b><small>VS</small></div>`;
   $("kategorie").innerHTML = `<span class="cn">${KAT_ZEICHEN[L.kategorie] || ""}</span>${esc(L.kategorie)}`;
+  $("duell").dataset.kat = L.kategorie;
   void b.offsetWidth; b.classList.add("rein");
   baoAuftritt();
 }
 
-let erledigtBisher = 0;
+let erledigtBisher = 0, duellZiel = 40;
 function zaehler(erledigt, total) {
   erledigtBisher = erledigt;
 }
 
 function fertigZustand(fertig) {
   $("fertig").style.display = fertig ? "flex" : "none";
+  if (fertig) delete $("duell").dataset.kat;
   ["rahmen", "kategorie", "hinweis"].forEach((id) => ($(id).style.display = fertig ? "none" : ""));
 }
 
-const titelListe = (ids) => ids.map((id) => REZEPT[id].titel).join(" und ");
-let bekannteEntscheide = null;   // Kategorien, die beim letzten Laden schon entschieden waren
-
-function neueEntscheide(entschieden) {
-  const neu = Object.keys(entschieden).filter((k) => bekannteEntscheide && !bekannteEntscheide.has(k));
-  bekannteEntscheide = new Set(Object.keys(entschieden));
-  return neu.map((k) => `${k} ist entschieden: ${titelListe(entschieden[k])}! 🎉`).join(" ");
-}
+let weiterMachen = false;   // nach den Pflicht-Duellen freiwillig weiter
 
 function zeigeSchluss(r) {
   const z = $("fertigInhalt");
-  if (r.fertig) {
-    const punkte = START.kategorien.flatMap((k) => (r.entschieden[k] || []).map((id) => [k, REZEPT[id]]));
-    z.innerHTML = `<h1><span class="cn">菜单</span>Das Menü steht!</h1>
-      <div class="menue">${punkte.map(([k, rz]) => `<button class="menuepunkt" data-rezept="${esc(rz.id)}">
-        ${bildHtml(rz)}<span class="kat">${esc(k)}</span><span class="n">${esc(rz.titel)}</span></button>`).join("")}</div>`;
+  if (r.alle_gesehen) {
+    z.innerHTML = `<div style="font-size:48px">🏆</div><h1>Alle ${r.paare_total} Duelle!</h1>
+      <p>Mehr gibt es nicht. Die Resultate schauen wir uns zusammen an.</p>`;
     $("nochmals").style.display = "none";
   } else {
-    const offen = START.kategorien.filter((k) => !r.entschieden[k]);
-    z.innerHTML = `<div style="font-size:48px">🍵</div><h1>Du hast deinen Teil erledigt!</h1>
-      <p>Die anderen müssen noch entscheiden: ${esc(offen.join(", "))}.</p>`;
+    z.innerHTML = `<div style="font-size:48px">🍵</div><h1>Geschafft: ${r.erledigt} Duelle!</h1>
+      <p>Die Resultate schauen wir uns zusammen an. Wenn du magst, kannst du weiter swipen.</p>`;
     $("nochmals").style.display = "";
   }
+  zeigeSternzeichen();
+}
+
+/* Rong Pus Sternzeichen-Lesung: aus den eigenen Duellen, völlig unwissenschaftlich und garantiert falsch. */
+const STERNZEICHEN = {
+  feuerloescher: { name: "Feuerlöscher", emoji: "🧯", element: "Schaum", zahl: "118", passt: "Wasserhahn",
+    text: "Du suchst die Schärfe, aber insgeheim willst du nur gelöscht werden. Aussen rot, innen unter Druck. An Partys stehst du still in der Ecke, bis es irgendwo brennt. Dann bist du der Star." },
+  wasserhahn: { name: "Wasserhahn", emoji: "🚰", element: "Leitungswasser", zahl: "0 Scoville", passt: "Feuerlöscher (Gegensätze ziehen sich an)",
+    text: "Du bleibst cool, egal was kommt. Manchmal tropfst du ein bisschen, aber niemand traut sich, dich darauf anzusprechen. Wenn du «mild» sagst, meinst du es auch so." },
+  dumpling: { name: "Dumpling", emoji: "🥟", element: "Teig", zahl: "18 Falten", passt: "Stein (einer muss ja ruhig bleiben)",
+    text: "Aussen weich, innen kompliziert. Du faltest dein Leben in 18 sorgfältige Falten und lässt es dann zwei Stunden ziehen. Geduld ist deine Superkraft, Pünktlichkeit eher nicht." },
+  toaster: { name: "Toaster", emoji: "🍞", element: "Krümel", zahl: "3 Minuten", passt: "Dumpling (aber nur am Wochenende)",
+    text: "Rein, warten, fertig. Du hast keine Zeit für Schmorgerichte, du hast ein Leben. Alle bewundern deine Effizienz und haben ein bisschen Angst, dass du plötzlich hochspringst." },
+  einkaufswagen: { name: "Einkaufswagen", emoji: "🛒", element: "Tiefkühlabteilung", zahl: "Kasse 4", passt: "Salatsauce (steht im Regal nebenan)",
+    text: "Du willst genau das, was es im Coop nicht gibt. Quallen? Kutteln? Sichuan-Räucherspeck? Aber sicher. Du hast eine Lieblingsfiliale im Asia-Laden und ein Rad, das immer leicht nach links zieht." },
+  salatsauce: { name: "Salatsauce", emoji: "🥗", element: "Essig und Öl", zahl: "French", passt: "allem",
+    text: "Bodenständig, verlässlich und überall dabei. Du brauchst keine Quallen, um glücklich zu sein. Rong Pu mag dich sehr, denn Rong Pu mag Salatsauce." },
+  stein: { name: "Stein", emoji: "🪨", element: "Kies", zahl: "1 (ein Stein)", passt: "Moos",
+    text: "Du hast keine klaren Vorlieben, und genau das ist deine Stärke. Du liegst da, du bist da, du urteilst nicht. Viele halten das für Langeweile. Rong Pu nennt es Weisheit." },
+  teebeutel: { name: "Teebeutel", emoji: "🍵", element: "Lauwarmes Wasser", zahl: "1 Duell", passt: "Tasse",
+    text: "Kurz eingetaucht und schon wieder weg. Du hast kaum abgestimmt, aber Rong Pu riecht trotzdem, dass du Charakter hast. Etwas bitter, wenn man dich zu lange ziehen lässt." },
+};
+
+async function liesSternzeichen() {
+  const d = await api(`/api/rangliste?person=${encodeURIComponent(person)}`);
+  const leer = () => ({ n: 0, scharf: 0, zeit: 0, exot: 0 });
+  const g = leer(), v = leer();   // gewählte und abgelehnte Rezepte
+  let fav = null;
+  for (const k of Object.values(d.kategorien)) for (const e of k.rezepte) {
+    const r = REZEPT[e.id];
+    if (!r) continue;
+    for (const [t, m] of [[g, e.siege], [v, e.duelle - e.siege]]) {
+      t.n += m; t.scharf += m * r.schaerfe; t.zeit += m * (r.aktiv_min + r.passiv_min); t.exot += m * (r.schwer_erhaeltlich ? 1 : 0);
+    }
+    if (e.siege && (!fav || e.siege > fav.siege)) fav = { siege: e.siege, r };
+  }
+  const schnitt = (t, f) => (t.n ? t[f] / t.n : 0);
+  const diff = (f) => schnitt(g, f) - schnitt(v, f);
+  let zeichen = "stein";
+  if (g.n < 4) zeichen = "teebeutel";
+  else {
+    const kandidaten = [
+      ["feuerloescher", diff("scharf") / 0.4], ["wasserhahn", -diff("scharf") / 0.4],
+      ["dumpling", diff("zeit") / 20], ["toaster", -diff("zeit") / 20],
+      ["einkaufswagen", diff("exot") / 0.15], ["salatsauce", -diff("exot") / 0.15],
+    ].sort((a, b) => b[1] - a[1]);
+    if (kandidaten[0][1] >= 0.6) zeichen = kandidaten[0][0];
+  }
+  return { zeichen: STERNZEICHEN[zeichen], fav: fav && fav.r, n: g.n, scharf: schnitt(g, "scharf"), zeit: schnitt(g, "zeit") };
+}
+
+function horoskopHtml(h) {
+  const z = h.zeichen, extra = [];
+  if (h.fav) extra.push(`Dein Lieblingsgericht: <b>${esc(h.fav.titel)}</b>. Rong Pu nickt vielsagend und schweigt.`);
+  if (h.n) extra.push(`Schärfe deiner Seele: <b>${h.scharf.toFixed(1)} von 4</b>. Geduld: <b>${Math.round(h.zeit)} Minuten</b> pro Gericht.`);
+  return `<section class="horoskop">
+    <div class="hk-kopf"><span class="hk-emoji">${z.emoji}</span>
+      <div><small>${esc(anrede())}, dein chinesisches Sternzeichen*</small><h2>${esc(z.name)}</h2></div></div>
+    <p>${esc(z.text)}</p>
+    ${extra.map((t) => `<p class="hk-extra">${t}</p>`).join("")}
+    <dl><div><dt>Element</dt><dd>${esc(z.element)}</dd></div><div><dt>Glückszahl</dt><dd>${esc(z.zahl)}</dd></div>
+      <div><dt>Passt zu</dt><dd>${esc(z.passt)}</dd></div></dl>
+    <small class="hk-fuss">* Von Rong Pu aus deinen Duellen gelesen. Garantiert falsch, null Prozent Astrologie.</small>
+  </section>`;
+}
+
+let sternzeichenNr = 0;
+async function zeigeSternzeichen() {
+  const nr = ++sternzeichenNr;
+  let h;
+  try { h = await liesSternzeichen(); } catch { return; }
+  if (nr !== sternzeichenNr) return;
+  $("fertigInhalt").insertAdjacentHTML("beforeend", horoskopHtml(h));
+  setTimeout(() => {
+    if (nr !== sternzeichenNr || $("fertig").style.display === "none" || bao.ansicht !== "duell") return;
+    baoJubelt();
+    baoSagt(`{name}, die Stäbchen haben gesprochen: Dein chinesisches Sternzeichen ist ${h.zeichen.name}! ${h.zeichen.emoji}`, 9000);
+    const el = document.querySelector(".horoskop");
+    const f = $("fertig");
+    if (!el) return;
+    const ziel = Math.min(f.scrollHeight - f.clientHeight, f.scrollTop + el.getBoundingClientRect().top - f.getBoundingClientRect().top - 8);
+    f.scrollTo({ top: ziel, behavior: wenigBewegung ? "auto" : "smooth" });
+    setTimeout(() => { if (Math.abs(f.scrollTop - ziel) > 4) f.scrollTo({ top: ziel }); }, 1000);   // falls etwas den Bildlauf unterbricht
+  }, 5000);
 }
 $("fertigInhalt").addEventListener("click", (e) => { const b = e.target.closest("[data-rezept]"); if (b) zeigeRezept(b.dataset.rezept); });
-$("nochmals").addEventListener("click", () => ladeDuell().catch((e) => meldung(e.message)));
+$("nochmals").addEventListener("click", () => { weiterMachen = true; ladeDuell().catch((e) => meldung(e.message)); });
 
 async function ladeDuell() {
-  const r = await api(`/api/duell?person=${encodeURIComponent(person)}`);
+  const r = await api(`/api/duell?person=${encodeURIComponent(person)}${weiterMachen ? "&weiter=1" : ""}`);
   zaehler(r.erledigt);
-  const ansage = neueEntscheide(r.entschieden);
+  duellZiel = r.ziel;
   fertigZustand(!r.duell);
   if (r.duell) {
+    if (r.erledigt === r.ziel && weiterMachen) bao.ansage = "Du kannst nicht genug kriegen, {name}! Jede Stimme zählt.";
     zeigeDuell(r.duell);
-    if (ansage) bao.ansage = ansage;   // nach dem Auftritt
     return;
   }
   zeigeSchluss(r);
   baoJubelt();
-  if (r.fertig) baoSagt(`${ansage ? ansage + " " : ""}Das Menü steht, {name}! Ich freu mich schon aufs Essen.`, 9000);
-  else baoSagt(ansage || "Gut gemacht, {name}! Jetzt sind die anderen dran.", 8000);
+  baoSagt(r.alle_gesehen ? "Unglaublich, {name}! Du hast wirklich jedes Duell gemacht." : `Gut gemacht, {name}! Deine ${r.erledigt} Duelle sind im Kasten.`, 5000);
 }
 
 async function starteDuelle() {
@@ -626,7 +732,6 @@ async function rueckgaengig() {
     if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
     const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
     zaehler(z.erledigt);
-    bekannteEntscheide = new Set(Object.keys(z.entschieden));
     fertigZustand(false);
     zeigeDuell(r.duell);
     meldung("Letzte Wahl zurückgenommen");
@@ -737,9 +842,9 @@ async function zeigeRangliste() {
     if (!d.stimmen) { $("ranglisteInhalt").innerHTML = `<p class="leer">Noch keine Stimmen.</p>`; return; }
     const wer = nurIch ? `Deine ${d.stimmen} Entscheidungen` : `${d.stimmen} Entscheidungen von ${d.teilnehmende.map(esc).join(", ")}`;
     $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, k]) => `
-      <div class="gruppe"><h2><span class="cn">${KAT_ZEICHEN[kat] || ""}</span>${esc(kat)}<small>${k.entschieden ? "entschieden ✓" : `noch ${k.im_rennen} im Rennen, ${k.ziel} kommen ins Menü`}</small></h2><div class="liste">
+      <div class="gruppe" data-kat="${esc(kat)}"><h2><span class="cn">${KAT_ZEICHEN[kat] || ""}</span>${esc(kat)}<small>die besten ${k.ziel} kommen ins Menü</small></h2><div class="liste">
         ${k.rezepte.map((e, i) => `<button class="eintrag ${e.status}" data-rezept="${esc(e.id)}">
-          <span class="platz">${e.status === "gewaehlt" ? "✓" : e.status === "raus" ? "✗" : i + 1}</span>
+          <span class="platz">${i + 1}</span>
           <span class="n">${esc(REZEPT[e.id].titel)}</span>
           <span class="zahl">${e.siege} / ${e.duelle}</span>
           <span class="balken"><div style="width:${Math.round(e.quote * 100)}%"></div></span>
@@ -767,7 +872,8 @@ const BAO_TIPPS = {
     "🌶 zeigt die Schärfe von 1 bis 4. ⏱ ist die Zeit am Herd, plus Wartezeit.",
     "⚠ heisst: Diese Zutat ist in der Schweiz schwer zu bekommen.",
     "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
-    "Wer zwei Duelle verliert, fliegt raus. Am Ende bleiben 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse übrig.",
+    "Niemand fliegt raus: Alle Stimmen werden gesammelt, und am Schluss schauen wir die Resultate zusammen an.",
+    "Nach deinen Duellen lese ich dir dein chinesisches Sternzeichen, {name}. Ganz seriös. Fast.",
     "Alle spielen zusammen, {name}: Deine Stimmen und die der anderen zählen gemeinsam.",
   ],
   rangliste: [
@@ -858,8 +964,17 @@ async function baoAuftritt() {
   await pause(700);   // zuerst die Seite, wie sie ist
   if (lebt() && bao.hallo) {
     bao.hallo = false;
-    baoSagt("Hallo {name}! Schau mal, was heute gegeneinander antritt:", 2400);
-    await pause(2200);
+    if (erledigtBisher) {
+      const rest = duellZiel - erledigtBisher;
+      baoSagt(rest > 0 ? `Willkommen zurück, {name}! Noch ${rest} Duelle, dann lese ich dir dein Sternzeichen.` : "Willkommen zurück, {name}! Weiter geht's.", 3400);
+      await pause(3200);
+    } else {
+      baoSagt(`Hallo {name}! Heute warten ${duellZiel} Duelle auf dich. Und keine Sorge, niemand verhungert: Als Vorspeise kredenzt Andi eine Peking-Ente! 🦆`, 7000);
+      await pause(6800);
+      if (!lebt()) return;
+      baoSagt("Schau mal, was als Erstes gegeneinander antritt:", 2400);
+      await pause(2200);
+    }
   }
   for (const seite of $("buehne").querySelectorAll(".seite")) {
     if (!lebt()) return;

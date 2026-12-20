@@ -130,63 +130,43 @@ DB.commit()
 LOCK = threading.Lock()
 
 
-# ---------------------------------------------------------------- Ausscheidung
-# Gesucht: so viele Rezepte pro Kategorie, wie das Menü braucht. Alle Stimmen aller
-# Personen zählen zusammen. Ein Rezept scheidet nach NIEDERLAGEN_BIS_AUS verlorenen
-# Duellen aus. Sind nur noch ZIEL[kat] Rezepte übrig, ist die Kategorie entschieden.
+# ---------------------------------------------------------------- Duelle
+# Kein Rezept scheidet aus: Alle Stimmen werden gesammelt und erst am Schluss gemeinsam
+# angeschaut. Jede Person macht DUELLE_PRO_PERSON Duelle, möglichst gleichmässig über alle
+# Rezepte verteilt. Danach kann sie freiwillig weitermachen, bis sie alle Paare gesehen hat.
 
-ZIEL = {"Fleisch": 2, "Fisch": 1, "Tofu": 1, "Gemüse": 2}
-NIEDERLAGEN_BIS_AUS = 2
+ZIEL = {"Fleisch": 2, "Fisch": 1, "Tofu": 1, "Gemüse": 2}   # so viele kommen ins Menü (nur Anzeige)
+DUELLE_PRO_PERSON = int(os.environ.get("DUELLE_PRO_PERSON", "40"))
 
 
-def turnier_stand():
-    """Spielt alle Stimmen in zeitlicher Reihenfolge nach (so funktioniert auch «Zurück»)."""
+def naechstes_duell(person, weiter=False):
     with LOCK:
-        zeilen = DB.execute("SELECT a, b, gewinner FROM stimmen WHERE gewinner IS NOT NULL ORDER BY zeit, id").fetchall()
-    im_rennen = {kat: {r["id"] for r in REZEPTE if r["kategorie"] == kat} for kat in KATEGORIEN}
-    niederlagen = {r: 0 for r in REZEPT}
-    siege = {r: 0 for r in REZEPT}
-    duelle = {r: 0 for r in REZEPT}
-    for a, b, g in zeilen:
-        if a not in REZEPT or b not in REZEPT or g not in (a, b):
-            continue
-        rennen = im_rennen[REZEPT[a]["kategorie"]]
-        if len(rennen) <= ZIEL[REZEPT[a]["kategorie"]] or a not in rennen or b not in rennen:
-            continue   # Kategorie schon entschieden oder ein Rezept schon draussen
-        verlierer = b if g == a else a
-        duelle[a] += 1
-        duelle[b] += 1
-        siege[g] += 1
-        niederlagen[verlierer] += 1
-        if niederlagen[verlierer] >= NIEDERLAGEN_BIS_AUS:
-            rennen.discard(verlierer)
-    entschieden = {kat: sorted(im_rennen[kat]) for kat in KATEGORIEN if len(im_rennen[kat]) <= ZIEL[kat]}
-    return {"im_rennen": im_rennen, "entschieden": entschieden, "niederlagen": niederlagen,
-            "siege": siege, "duelle": duelle, "fertig": len(entschieden) == len(KATEGORIEN)}
-
-
-def naechstes_duell(person):
-    stand = turnier_stand()
-    with LOCK:
-        gesehen = {(a, b) for a, b in DB.execute("SELECT a, b FROM stimmen WHERE person = ?", (person,))}
-    offen = [
-        (a, b) for a, b in PAARE
-        if REZEPT[a]["kategorie"] not in stand["entschieden"]
-        and a in stand["im_rennen"][REZEPT[a]["kategorie"]] and b in stand["im_rennen"][REZEPT[a]["kategorie"]]
-        and (a, b) not in gesehen
-    ]
-    antwort = {"erledigt": len(gesehen), "entschieden": stand["entschieden"], "fertig": stand["fertig"], "duell": None}
-    if offen:
-        # Rezepte mit wenig Duellen zuerst, damit alle fair drankommen.
-        d = stand["duelle"]
-        paar = min(offen, key=lambda p: d[p[0]] + d[p[1]] + random.random() * 1.5)
+        eigene_paare = {(a, b) for a, b in DB.execute("SELECT a, b FROM stimmen WHERE person = ?", (person,))}
+        alle_paare = DB.execute("SELECT a, b FROM stimmen").fetchall()
+    eigene = {r: 0 for r in REZEPT}
+    gruppe = {r: 0 for r in REZEPT}
+    for a, b in eigene_paare:
+        if a in eigene and b in eigene:
+            eigene[a] += 1
+            eigene[b] += 1
+    for a, b in alle_paare:
+        if a in gruppe and b in gruppe:
+            gruppe[a] += 1
+            gruppe[b] += 1
+    erledigt = len(eigene_paare)
+    offen = [p for p in PAARE if p not in eigene_paare]
+    antwort = {"erledigt": erledigt, "ziel": DUELLE_PRO_PERSON, "paare_total": len(PAARE),
+               "alle_gesehen": not offen, "duell": None}
+    if offen and (weiter or erledigt < DUELLE_PRO_PERSON):
+        # Zuerst Rezepte, die diese Person selten gesehen hat, dann solche, die die Gruppe selten gesehen hat.
+        paar = min(offen, key=lambda p: 3 * (eigene[p[0]] + eigene[p[1]]) + 0.3 * (gruppe[p[0]] + gruppe[p[1]])
+                   + random.random() * 1.5)
         links, rechts = random.sample(paar, 2)
         antwort["duell"] = {"links": links, "rechts": rechts}
     return antwort
 
 
 def rangliste(person=None):
-    stand = turnier_stand()
     sql = "SELECT a, b, gewinner FROM stimmen WHERE gewinner IS NOT NULL"
     args = ()
     if person:
@@ -198,7 +178,7 @@ def rangliste(person=None):
     siege = {r: 0 for r in REZEPT}
     duelle = {r: 0 for r in REZEPT}
     for a, b, g in zeilen:
-        if a in duelle and b in duelle:
+        if a in duelle and b in duelle and g in (a, b):
             duelle[a] += 1
             duelle[b] += 1
             siege[g] += 1
@@ -209,15 +189,13 @@ def rangliste(person=None):
             if r["kategorie"] != kat:
                 continue
             s, d = siege[r["id"]], duelle[r["id"]]
-            drin = r["id"] in stand["im_rennen"][kat]
-            status = ("gewaehlt" if kat in stand["entschieden"] else "drin") if drin else "raus"
             # geglättete Siegquote: ein Rezept ohne Duelle steht bei 50 %
-            liste.append({"id": r["id"], "siege": s, "duelle": d, "quote": (s + 1) / (d + 2), "status": status,
-                          "niederlagen": stand["niederlagen"][r["id"]]})
-        liste.sort(key=lambda x: (x["status"] == "raus", -x["quote"], -x["siege"]))
-        ergebnis[kat] = {"rezepte": liste, "ziel": ZIEL[kat], "entschieden": kat in stand["entschieden"],
-                         "im_rennen": len(stand["im_rennen"][kat])}
-    return {"kategorien": ergebnis, "stimmen": len(zeilen), "teilnehmende": teilnehmende, "fertig": stand["fertig"]}
+            liste.append({"id": r["id"], "siege": s, "duelle": d, "quote": (s + 1) / (d + 2)})
+        liste.sort(key=lambda x: (-x["quote"], -x["siege"]))
+        for i, e in enumerate(liste):
+            e["status"] = "vorne" if i < ZIEL[kat] and e["duelle"] else "drin"
+        ergebnis[kat] = {"rezepte": liste, "ziel": ZIEL[kat]}
+    return {"kategorien": ergebnis, "stimmen": len(zeilen), "teilnehmende": teilnehmende}
 
 
 # ---------------------------------------------------------------- HTTP
@@ -269,13 +247,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.sende(404, {"fehler": "Bild nicht gefunden"})
         if url.path == "/api/start":
             return self.sende(200, {"rezepte": REZEPTE, "kategorien": KATEGORIEN, "ziel": ZIEL,
-                                    "niederlagen_bis_aus": NIEDERLAGEN_BIS_AUS,
+                                    "duelle_pro_person": DUELLE_PRO_PERSON,
                                     "paare_total": len(PAARE)})
         if url.path == "/api/duell":
             person = gueltige_person(q.get("person"))
             if not person:
                 return self.sende(400, {"fehler": "Name fehlt"})
-            return self.sende(200, naechstes_duell(person))
+            return self.sende(200, naechstes_duell(person, weiter=q.get("weiter") == "1"))
         if url.path == "/api/rangliste":
             return self.sende(200, rangliste(gueltige_person(q.get("person"))))
         if url.path == "/api/gesund":
