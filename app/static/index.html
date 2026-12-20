@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a0d0b">
+<meta name="theme-color" content="#17291d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Silvester-Mönitindle</title>
 <style>
   :root {
-    --bg: #2a0d0b; --bg2: #3d1411; --rot: #b3261e; --gold: #e8b04a; --gold2: #f5d58f;
-    --papier: #fbf4e6; --tinte: #2b1a14; --grau: #7d6a5e; --gruen: #2f7d4f;
+    /* Corporate Design «Silvester in Shanghai 1900» (vis/cd/corporate-design.md) */
+    --bg: #17291d; --bg2: #2F523B; --rot: #A6341F; --gold: #C8A455; --gold2: #e3d1a0;
+    --papier: #F5E9D3; --tinte: #2B241C; --grau: #7a6a55; --gruen: #2F523B;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -180,15 +182,13 @@
 
   .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   .meldung.an { opacity: 1; }
-  /* Bao, das Dampfbrötchen */
+  /* Rong Pu, der alte Meister (Maskottchen; im Code heisst er noch «bao») */
   #duell, #rangliste { padding-bottom: max(78px, env(safe-area-inset-bottom)); }
   .bao { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 9;
     width: 64px; height: 64px; padding: 0; }
   .bao svg { width: 100%; height: 100%; overflow: visible; animation: tanzen 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
-  .bao .arm-l { transform-origin: 20px 66px; animation: winken-l .7s ease-in-out infinite alternate; }
-  .bao .arm-r { transform-origin: 80px 66px; animation: winken-r .7s ease-in-out infinite alternate; }
-  .bao .fuss-l { animation: tippen .7s ease-in-out infinite alternate; }
-  .bao .fuss-r { animation: tippen .7s ease-in-out infinite alternate-reverse; }
+  .bao .arm-l { transform-origin: 34px 66px; animation: winken-l .7s ease-in-out infinite alternate; }
+  .bao .arm-r { transform-origin: 66px 66px; animation: winken-r .7s ease-in-out infinite alternate; }
   .bao.jubel svg { animation: jubel .8s ease-out; }
   @keyframes tanzen { 0%, 100% { transform: translateY(0) rotate(-6deg); } 25% { transform: translateY(-5px) rotate(0); }
     50% { transform: translateY(0) rotate(6deg); } 75% { transform: translateY(-5px) rotate(0); } }
@@ -203,6 +203,82 @@
     opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 100%; transition: opacity .2s, transform .2s; pointer-events: none; }
   .sprechblase.an { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
 
+
+  /* ===== Corporate Design: Yuefenpai-Plakat, Shanghai 1900 ===== */
+  body { font-family: var(--serif); background: radial-gradient(130% 90% at 50% 0%, #35583f, #1d3325 65%, #132219); }
+  body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .14 0 0 0 0 .11 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  h1, h2, h3, .kategorie, .titel, .logo { font-family: var(--serif); }
+  .cn { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; }
+  .knopf { background: var(--rot); color: var(--papier); border-radius: 6px; border: 1px solid var(--gold); letter-spacing: .4px;
+    box-shadow: 0 2px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(245,233,211,.12); }
+  .kleinknopf { border: 1px solid rgba(200,164,85,.6); color: var(--gold2); border-radius: 6px; }
+  form.anderer input { border-radius: 6px; border-color: rgba(200,164,85,.6); background: rgba(245,233,211,.08); }
+  .kategorie { letter-spacing: 3px; font-size: 14px; }
+  .kategorie .cn { letter-spacing: 0; font-size: 17px; margin-right: 6px; }
+
+  /* Karte als gerahmtes Plakat */
+  .buehne { border-radius: 10px; border: 2px solid var(--gruen);
+    background: radial-gradient(120% 100% at 50% 35%, #f8eedb, #ead8b6);
+    box-shadow: inset 0 0 0 5px var(--papier), inset 0 0 0 6px var(--gold), 0 18px 40px rgba(0,0,0,.5); }
+  .seite + .seite { border-left: 1px solid rgba(47,82,59,.35); }
+  .bild { border-radius: 48% 48% 10px 10px / 18% 18% 10px 10px; border: 3px double var(--gold); box-shadow: 0 0 0 1px var(--gruen); }
+  .bild::before { background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 2px, transparent 2px 7px); z-index: 1; }
+  .bild img { filter: sepia(.2) saturate(.86) contrast(1.03); }
+  .teller span { filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)) sepia(.22) saturate(.85); }
+  .bild { --hg1: #ebbf96; --hg2: #b85a3c; --hg3: #873322; }
+  .bild[data-kat="Fisch"]  { --hg1: #c6d8c8; --hg2: #628d7f; --hg3: #355e52; }
+  .bild[data-kat="Tofu"]   { --hg1: #f3e4c4; --hg2: #d0b07a; --hg3: #a68650; }
+  .bild[data-kat="Gemüse"] { --hg1: #d3dfb4; --hg2: #7f9a5c; --hg3: #4f6b3a; }
+  .bild .anpreisung { z-index: 2; font-family: var(--serif); font-style: italic;
+    background: linear-gradient(to bottom, rgba(43,36,28,0), rgba(43,36,28,.6) 45%, rgba(43,36,28,.82)); }
+  .buehne:not(.bildphase) .bild .anpreisung { background: linear-gradient(to bottom, rgba(43,36,28,0), rgba(43,36,28,.65) 40%, rgba(43,36,28,.85)); }
+  .zeichen { color: var(--rot); }
+  .titel { font-weight: 700; }
+  .rezeptknopf { border-radius: 6px; border-color: var(--gruen); color: var(--gruen); font-family: var(--serif); }
+  .warnung { color: #8a4b1a; }
+  /* Schärfe als rote Stempel-Siegel */
+  .stempel { display: inline-flex; gap: 2px; }
+  .stempel i { display: inline-grid; place-items: center; width: 15px; height: 15px; font-size: 10px; font-style: normal; line-height: 1;
+    border: 1px solid var(--rot); color: var(--rot); border-radius: 2px; opacity: .3; font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; }
+  .stempel i.an { background: var(--rot); color: var(--papier); opacity: 1; }
+  /* VS als Siegel */
+  .vs { border-radius: 6px; background: var(--rot); border: 2px solid var(--gold); box-shadow: 0 0 0 3px var(--papier);
+    flex-direction: column; display: flex; align-items: center; justify-content: center; line-height: 1; color: var(--papier); }
+  .vs b { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 18px; font-weight: 700; }
+  .vs small { font-size: 9px; letter-spacing: 1px; color: var(--gold2); }
+  /* Wahl: Stimme wird abgestempelt */
+  .seite .wahl { background: rgba(200,164,85,.16); border: 3px solid var(--gold); border-radius: 8px; align-items: center; padding-top: 0; z-index: 3; }
+  .seite .wahl span { background: rgba(245,233,211,.92); color: var(--rot); border: 3px double var(--rot); border-radius: 6px; padding: 4px 14px 6px;
+    font-family: var(--serif); font-size: 15px; font-weight: 800; transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+  .seite .wahl span b { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 36px; }
+  .seite .wahl.stempeln span { animation: stempeln .3s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes stempeln { from { transform: rotate(-12deg) scale(1.9); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+
+  /* Kalenderband mit goldenen Münzen: wie viele Menü-Plätze schon entschieden sind */
+  .aktionen { gap: 14px; align-items: center; flex-wrap: wrap; }
+  .kalender { display: flex; gap: 10px; padding: 5px 10px; border: 1px solid rgba(200,164,85,.5); border-radius: 6px; background: rgba(23,41,29,.6); }
+  .kgruppe { display: inline-flex; align-items: center; gap: 3px; color: var(--gold2); font-size: 13px; }
+  .kgruppe b { font-weight: 400; margin-right: 2px; }
+  .muenze { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gold); display: inline-grid; place-items: center; }
+  .muenze.an { background: radial-gradient(circle at 35% 35%, #ead18f, #b48e3e); }
+  .muenze.an::after { content: ""; width: 4px; height: 4px; background: #3a2e1c; }
+
+  /* Namensseite mit Plakat */
+  #name .namen-text { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .plakat { max-width: 100%; max-height: 42dvh; border: 6px solid var(--papier); outline: 1px solid var(--gold); outline-offset: -3px;
+    box-shadow: 0 16px 36px rgba(0,0,0,.5); border-radius: 4px; filter: sepia(.08); }
+  .logo { font-size: 40px; letter-spacing: 4px; color: var(--gold); }
+  .untertitel { color: var(--gold2); }
+
+  /* Sprechblase, Listen, Blatt */
+  .sprechblase { border: 1px solid var(--gold); border-radius: 10px 10px 10px 2px; font-family: var(--serif); }
+  .liste, .menuepunkt { border-radius: 10px; border: 1px solid var(--gold); }
+  .gruppe h2 .cn { font-size: 16px; letter-spacing: 0; margin-right: 6px; }
+  .eintrag.gewaehlt .platz { color: var(--gold); }
+  .eintrag.gewaehlt .balken div { background: var(--gold); }
+  .blatt { border-top: 3px double var(--gold); }
+  .fertig h1 .cn { color: var(--gold); margin-right: 8px; }
 
   /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
   @media (orientation: landscape) and (max-height: 540px) {
@@ -231,6 +307,11 @@
     .aktionen .mitte { min-height: 46px; align-items: center; }
     .bao { width: 50px; height: 50px; bottom: max(2px, env(safe-area-inset-bottom)); }
     .sprechblase { left: max(64px, calc(env(safe-area-inset-left) + 58px)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 30px)); }
+    #name.aktiv { flex-direction: row; align-items: center; gap: 28px; }
+    .plakat { max-height: 84dvh; max-width: 55vw; }
+    .logo { font-size: 30px; }
+    h1 { font-size: 22px; }
+    .kalender { padding: 3px 8px; }
   }
 
   /* Hochformat auf Touch-Geräten: zum Drehen auffordern */
@@ -247,14 +328,17 @@
 <body>
 
 <section id="name" class="ansicht">
-  <div class="logo">除夕</div>
-  <h1>Silvester-Mönitindle</h1>
-  <p class="untertitel">Immer zwei Rezepte im Duell. Wisch zu dem, das du lieber kochen willst.</p>
-  <p>Wie heisst du?</p>
-  <form class="anderer" id="andererName">
-    <input id="nameFeld" maxlength="40" placeholder="Dein Name" autocomplete="given-name" required>
-    <button class="knopf" type="submit">Los</button>
-  </form>
+  <img class="plakat" src="/bilder/rong-pu-meister.jpg" alt="Rong Pu, der alte Meister, präsentiert ein Gericht im Club">
+  <div class="namen-text">
+    <div class="logo cn">除夕大对决</div>
+    <h1>Silvester-Mönitindle</h1>
+    <p class="untertitel">Das grosse Silvester-Duell. Wisch zu dem Gericht, das du lieber kochen willst.</p>
+    <p>Wie heisst du?</p>
+    <form class="anderer" id="andererName">
+      <input id="nameFeld" maxlength="40" placeholder="Dein Name" autocomplete="given-name" required>
+      <button class="knopf" type="submit">Los</button>
+    </form>
+  </div>
 </section>
 
 <section id="duell" class="ansicht">
@@ -271,6 +355,7 @@
     </div>
   </div>
   <div class="aktionen" id="aktionen">
+    <div class="kalender" id="kalender" title="Goldene Münze = Platz im Menü entschieden"></div>
     <div class="mitte">
       <button class="kleinknopf" id="zurueck">↶ Zurück</button>
     </div>
@@ -295,21 +380,38 @@
   <div id="blattInhalt"></div>
 </article>
 <div class="meldung" id="meldung"></div>
-<button class="bao" id="bao" aria-label="Bao, tipp für einen Tipp">
+<button class="bao" id="bao" aria-label="Rong Pu, der alte Meister: tippen für einen Tipp">
   <svg viewBox="0 0 100 100" aria-hidden="true">
-    <ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.25)"/>
-    <ellipse class="fuss-l" cx="38" cy="89" rx="7" ry="4" fill="#e3cfa8"/>
-    <ellipse class="fuss-r" cx="62" cy="89" rx="7" ry="4" fill="#e3cfa8"/>
-    <path class="arm-l" d="M20 66 Q8 62 8 50" fill="none" stroke="#e3cfa8" stroke-width="5" stroke-linecap="round"/>
-    <path class="arm-r" d="M80 66 Q92 62 92 50" fill="none" stroke="#e3cfa8" stroke-width="5" stroke-linecap="round"/>
-    <path d="M16 70 Q12 42 50 24 Q88 42 84 70 Q80 89 50 89 Q20 89 16 70 Z" fill="#fff8ec" stroke="#e3cfa8" stroke-width="2"/>
-    <path d="M50 25 Q42 36 35 44 M50 25 Q50 37 50 46 M50 25 Q58 36 65 44" fill="none" stroke="#e3cfa8" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="50" cy="23" r="3" fill="#e3cfa8"/>
-    <ellipse cx="33" cy="70" rx="6" ry="3.5" fill="#f29b8f" opacity=".7"/>
-    <ellipse cx="67" cy="70" rx="6" ry="3.5" fill="#f29b8f" opacity=".7"/>
-    <circle cx="40" cy="62" r="4" fill="#2b1a14"/><circle cx="41.3" cy="60.6" r="1.3" fill="#fff"/>
-    <circle cx="60" cy="62" r="4" fill="#2b1a14"/><circle cx="61.3" cy="60.6" r="1.3" fill="#fff"/>
-    <path d="M44 70 Q50 77 56 70" fill="#b3261e" stroke="#2b1a14" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="50" cy="97" rx="24" ry="3" fill="rgba(0,0,0,.28)"/>
+    <!-- Arme: hochgekrempelte Ärmel -->
+    <g class="arm-l"><path d="M35 66 Q24 66 21 56" fill="none" stroke="#2F523B" stroke-width="8" stroke-linecap="round"/>
+      <path d="M21 56 Q19 50 19 46" fill="none" stroke="#e8c7a4" stroke-width="5" stroke-linecap="round"/><circle cx="19" cy="44" r="3.4" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/></g>
+    <g class="arm-r"><path d="M65 66 Q76 66 79 56" fill="none" stroke="#2F523B" stroke-width="8" stroke-linecap="round"/>
+      <path d="M79 56 Q81 50 81 46" fill="none" stroke="#e8c7a4" stroke-width="5" stroke-linecap="round"/><circle cx="81" cy="44" r="3.4" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/></g>
+    <!-- Jacke, Schürze, Schärpe mit Hackmesser -->
+    <path d="M26 98 Q24 72 35 63 L65 63 Q76 72 74 98 Z" fill="#2F523B" stroke="#2B241C" stroke-width="1.2"/>
+    <path d="M36 76 L64 76 L67 98 L33 98 Z" fill="#f7f1e4" stroke="#2B241C" stroke-width="1"/>
+    <rect x="33" y="73" width="34" height="4" fill="#A6341F" stroke="#2B241C" stroke-width=".6"/>
+    <path d="M66 70 h9 v7 h-9 z" fill="#c9c7bd" stroke="#2B241C" stroke-width=".8"/><rect x="62" y="72" width="5" height="2.5" fill="#6b4a2b"/>
+    <path d="M50 64 v11 M47 67 h6 M47 71 h6" stroke="#C8A455" stroke-width="1.2" fill="none"/>
+    <path d="M42 63 Q50 67 58 63 L57 59 L43 59 Z" fill="#2F523B" stroke="#2B241C" stroke-width="1"/>
+    <!-- Kopf -->
+    <rect x="46" y="54" width="8" height="6" fill="#e8c7a4"/>
+    <ellipse cx="35.5" cy="45" rx="2.6" ry="3.6" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
+    <ellipse cx="64.5" cy="45" rx="2.6" ry="3.6" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
+    <circle cx="50" cy="44" r="14.5" fill="#efd2b3" stroke="#2B241C" stroke-width="1.1"/>
+    <path d="M37 38 Q35 46 38 51 M63 38 Q65 46 62 51" fill="none" stroke="#fbfaf5" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40.5 39.5 Q44 37 47.5 39.5 M52.5 39.5 Q56 37 59.5 39.5" fill="none" stroke="#f4f2ea" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="44" cy="44" r="2.5" fill="#2B241C"/><circle cx="44.9" cy="43.1" r=".9" fill="#fff"/>
+    <circle cx="56" cy="44" r="2.5" fill="#2B241C"/><circle cx="56.9" cy="43.1" r=".9" fill="#fff"/>
+    <path d="M39 46.5 l-2 1 M61 46.5 l2 1" stroke="#2B241C" stroke-width=".7" opacity=".55"/>
+    <ellipse cx="40" cy="49.5" rx="3" ry="1.8" fill="#d98b77" opacity=".5"/><ellipse cx="60" cy="49.5" rx="3" ry="1.8" fill="#d98b77" opacity=".5"/>
+    <path d="M50 45 Q52.2 48.5 50 49.5" fill="none" stroke="#2B241C" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M45.5 51.5 Q50 55 54.5 51.5" fill="none" stroke="#2B241C" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M47.5 54.5 Q50 64 52.5 54.5 Q50 56 47.5 54.5 Z" fill="#fbfaf5" stroke="#d6d0c2" stroke-width=".7"/>
+    <!-- Kochmütze -->
+    <path d="M38 33 L62 33 L61.5 25 Q68 23 66 16 Q63 10 57 12 Q54 5.5 50 6 Q46 5.5 43 12 Q37 10 34 16 Q32 23 38.5 25 Z" fill="#fbf8f0" stroke="#2B241C" stroke-width="1.1"/>
+    <rect x="37.5" y="28" width="25" height="5.5" rx="1" fill="#f1ebdd" stroke="#2B241C" stroke-width="1"/>
   </svg>
 </button>
 <div class="sprechblase" id="sprechblase" role="status" aria-live="polite"></div>
@@ -378,8 +480,14 @@ function setzePerson(n) {
 }
 
 /* ---------- Duell ---------- */
-function chili(stufe) {
-  return `<span class="chili" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">🌶️</i>`).join("")}</span>`;
+const KAT_ZEICHEN = { Fleisch: "肉", Fisch: "鱼", Tofu: "豆腐", Gemüse: "菜" };
+function chili(stufe) {   // Schärfe als rote Stempel-Siegel
+  return `<span class="stempel" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">辣</i>`).join("")}</span>`;
+}
+function zeigeKalender(entschieden) {
+  if (!START) return;
+  $("kalender").innerHTML = START.kategorien.map((k) => `<span class="kgruppe" title="${esc(k)}"><b class="cn">${KAT_ZEICHEN[k] || ""}</b>${
+    Array.from({ length: START.ziel[k] || 1 }, () => `<i class="muenze${entschieden[k] ? " an" : ""}"></i>`).join("")}</span>`).join("");
 }
 
 // Ersatzbild, solange kein Foto unter app/static/bilder/<id>.jpg liegt
@@ -408,7 +516,7 @@ function seiteHtml(r, seite) {
   const zusatz = r.zusatz && !/^[㐀-鿿\s]+$/.test(r.zusatz) ? `<div class="zusatz">${esc(r.zusatz)}</div>` : "";
   const schwer = r.schwer_erhaeltlich ? `<div class="zeile warnung">⚠ <span>Schwer erhältlich: ${esc(r.schwer_erhaeltlich)}</span></div>` : "";
   return `<div class="seite" data-seite="${seite}">
-    <div class="wahl"><span>✓ Das!</span></div>
+    <div class="wahl"><span><b>选</b>★ Sieg! ★</span></div>
     ${bildHtml(r, "", `<div class="anpreisung verborgen">${esc(r.anpreisung)}</div>`)}
     <div class="daten">
       <div class="zeichen">${esc(r.zeichen)}</div>
@@ -428,8 +536,8 @@ function zeigeDuell(d) {
   const b = $("buehne");
   b.className = "buehne bildphase"; b.style.transform = ""; b.style.opacity = "";
   const L = REZEPT[d.links], R = REZEPT[d.rechts];
-  b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs">VS</div>`;
-  $("kategorie").textContent = L.kategorie;
+  b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs"><b>对</b><small>VS</small></div>`;
+  $("kategorie").innerHTML = `<span class="cn">${KAT_ZEICHEN[L.kategorie] || ""}</span>${esc(L.kategorie)}`;
   void b.offsetWidth; b.classList.add("rein");
   baoAuftritt();
 }
@@ -457,7 +565,7 @@ function zeigeSchluss(r) {
   const z = $("fertigInhalt");
   if (r.fertig) {
     const punkte = START.kategorien.flatMap((k) => (r.entschieden[k] || []).map((id) => [k, REZEPT[id]]));
-    z.innerHTML = `<h1>Das Menü steht! 🎉</h1>
+    z.innerHTML = `<h1><span class="cn">菜单</span>Das Menü steht!</h1>
       <div class="menue">${punkte.map(([k, rz]) => `<button class="menuepunkt" data-rezept="${esc(rz.id)}">
         ${bildHtml(rz)}<span class="kat">${esc(k)}</span><span class="n">${esc(rz.titel)}</span></button>`).join("")}</div>`;
     $("nochmals").style.display = "none";
@@ -474,6 +582,7 @@ $("nochmals").addEventListener("click", () => ladeDuell().catch((e) => meldung(e
 async function ladeDuell() {
   const r = await api(`/api/duell?person=${encodeURIComponent(person)}`);
   zaehler(r.erledigt);
+  zeigeKalender(r.entschieden);
   const ansage = neueEntscheide(r.entschieden);
   fertigZustand(!r.duell);
   if (r.duell) {
@@ -501,6 +610,8 @@ async function entscheide(seite) {
   const gewinner = seite === "links" ? duell.links : seite === "rechts" ? duell.rechts : null;
   const richtung = seite === "links" ? -1 : seite === "rechts" ? 1 : 0;
   markiere(richtung);
+  const stempel = richtung && b.querySelector(`.seite[data-seite="${seite}"] .wahl`);
+  if (stempel) { stempel.classList.add("stempeln"); await new Promise((r) => setTimeout(r, wenigBewegung ? 0 : 320)); }
   b.classList.remove("ziehen", "rein");
   b.style.transform = richtung ? `translateX(${richtung * 120}vw) rotate(${richtung * 18}deg)` : "translateY(-30px) scale(.9)";
   b.style.opacity = "0";
@@ -527,6 +638,7 @@ async function rueckgaengig() {
     if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
     const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
     zaehler(z.erledigt);
+    zeigeKalender(z.entschieden);
     bekannteEntscheide = new Set(Object.keys(z.entschieden));
     fertigZustand(false);
     zeigeDuell(r.duell);
@@ -639,7 +751,7 @@ async function zeigeRangliste() {
     if (!d.stimmen) { $("ranglisteInhalt").innerHTML = `<p class="leer">Noch keine Stimmen.</p>`; return; }
     const wer = nurIch ? `Deine ${d.stimmen} Entscheidungen` : `${d.stimmen} Entscheidungen von ${d.teilnehmende.map(esc).join(", ")}`;
     $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, k]) => `
-      <div class="gruppe"><h2>${esc(kat)}<small>${k.entschieden ? "entschieden ✓" : `noch ${k.im_rennen} im Rennen, ${k.ziel} kommen ins Menü`}</small></h2><div class="liste">
+      <div class="gruppe"><h2><span class="cn">${KAT_ZEICHEN[kat] || ""}</span>${esc(kat)}<small>${k.entschieden ? "entschieden ✓" : `noch ${k.im_rennen} im Rennen, ${k.ziel} kommen ins Menü`}</small></h2><div class="liste">
         ${k.rezepte.map((e, i) => `<button class="eintrag ${e.status}" data-rezept="${esc(e.id)}">
           <span class="platz">${e.status === "gewaehlt" ? "✓" : e.status === "raus" ? "✗" : i + 1}</span>
           <span class="n">${esc(REZEPT[e.id].titel)}</span>
@@ -655,11 +767,11 @@ $("zumDuell").addEventListener("click", starteDuelle);
 $("filterAlle").addEventListener("click", () => { nurIch = false; $("filterAlle").classList.add("an"); $("filterIch").classList.remove("an"); zeigeRangliste(); });
 $("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").classList.add("an"); $("filterAlle").classList.remove("an"); zeigeRangliste(); });
 
-/* ---------- Bao, das Dampfbrötchen ---------- */
+/* ---------- Rong Pu, der alte Meister (Variablen heissen noch «bao») ---------- */
 const BAO_TIPPS = {
   name: [
-    "Hallo, ich bin Bao! Wie heisst du? Tipp deinen Namen ein, dann geht's los.",
-    "Wir suchen zusammen das Silvestermenü aus. Du entscheidest immer zwischen zwei Rezepten.",
+    "Willkommen im Club! Ich bin Rong Pu, der alte Meister dieser Küche. Wie heisst du?",
+    "Heute Nacht stellen wir das Silvestermenü zusammen. Du entscheidest immer zwischen zwei Gerichten.",
   ],
   duell: [
     "Hallo {name}! Zwei Rezepte, ein Duell: Wisch die Karte zu dem Rezept, das du lieber kochen würdest.",
