@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#17291d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mönitindle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="bilder/rong-pu-meister.jpg">
 <title>Silvester-Mönitindle</title>
 <style>
   :root {
@@ -153,6 +157,17 @@
   .eintrag .balken div { height: 100%; background: var(--rot); border-radius: 5px; }
   .eintrag.erster .balken div { background: var(--gold); }
   .leer { color: rgba(251,244,230,.7); text-align: center; }
+  /* Festmenü oben in der Rangliste */
+  .festmenue { text-align: center; border: 2px solid var(--gold); border-radius: 14px; padding: 10px 12px 12px;
+    background: radial-gradient(ellipse at top, rgba(226,178,74,.22), transparent 70%); }
+  .festmenue h2 { margin: 0; font-size: 22px; color: var(--gold); letter-spacing: 1px; }
+  .festmenue p { margin: 2px 0 0; color: var(--gold2); font-size: 14px; }
+  .festmenue-gitter { margin: 8px auto 0; }
+  .festmenue .menuepunkt { cursor: pointer; transition: transform .45s cubic-bezier(.3,1.6,.5,1), opacity .3s, filter .3s; }
+  .festmenue .menuepunkt.verdeckt { opacity: .25; transform: scale(.82) rotate(-3deg); filter: grayscale(1) blur(3px); }
+  .feuerwerk { position: fixed; z-index: 12; width: 0; height: 0; pointer-events: none; }
+  .feuerwerk b { position: absolute; left: 0; top: 0; font-size: 70px; transform: translate(-50%,-50%); }
+  .feuerwerk i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
 
   /* Rezeptblatt */
   .blatt-hg { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
@@ -371,6 +386,9 @@
     .menue { gap: 8px; margin-top: 4px; }
     .menuepunkt { padding: 6px; gap: 3px; }
     .menuepunkt .bild { height: 54px; }
+    .festmenue-gitter { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: none; }
+    .festmenue h2 { font-size: 19px; }
+    .festmenue .menuepunkt .n { font-size: 13px; }
     .menuepunkt .n { font-size: 14.5px; }
     .fertig h1 { font-size: 19px; margin: 0; }
     #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
@@ -398,7 +416,7 @@
 <body>
 
 <section id="name" class="ansicht">
-  <img class="plakat" src="/bilder/rong-pu-meister.jpg" alt="Rong Pu, der alte Meister, präsentiert ein Gericht im Club">
+  <img class="plakat" src="bilder/rong-pu-meister.jpg" alt="Rong Pu, der alte Meister, präsentiert ein Gericht im Club">
   <div class="namen-text">
     <div class="logo cn">除夕大对决</div>
     <h1>Silvester-Mönitindle</h1>
@@ -621,7 +639,7 @@ function tellerHtml(text) {
 }
 function bildHtml(r, klasse = "", drauf = "") {
   const inhalt = r.bild
-    ? `<img src="/bilder/${encodeURIComponent(r.bild)}" alt="${esc(r.titel)}" draggable="false">`
+    ? `<img src="bilder/${encodeURIComponent(r.bild)}" alt="${esc(r.titel)}" draggable="false">`
     : tellerHtml(BILD_EMOJI[r.id] || "🥢");
   return `<div class="bild ${klasse}" data-kat="${esc(r.kategorie)}">${inhalt}${drauf}</div>`;
 }
@@ -708,7 +726,7 @@ const STERNZEICHEN = {
 };
 
 async function liesSternzeichen() {
-  const d = await api(`/api/rangliste?person=${encodeURIComponent(person)}`);
+  const d = await api(`api/rangliste?person=${encodeURIComponent(person)}`);
   const leer = () => ({ n: 0, scharf: 0, zeit: 0, exot: 0 });
   const g = leer(), v = leer();   // gewählte und abgelehnte Rezepte
   let fav = null;
@@ -772,7 +790,7 @@ $("fertigInhalt").addEventListener("click", (e) => { const b = e.target.closest(
 $("nochmals").addEventListener("click", () => { weiterMachen = true; ladeDuell().catch((e) => meldung(e.message)); });
 
 async function ladeDuell() {
-  const r = await api(`/api/duell?person=${encodeURIComponent(person)}${weiterMachen ? "&weiter=1" : ""}`);
+  const r = await api(`api/duell?person=${encodeURIComponent(person)}${weiterMachen ? "&weiter=1" : ""}`);
   zaehler(r.erledigt);
   duellZiel = r.ziel;
   fertigZustand(!r.duell);
@@ -812,7 +830,7 @@ async function entscheide(seite) {
   b.style.transform = richtung ? `translateX(${richtung * 120}vw) rotate(${richtung * 18}deg)` : "translateY(-30px) scale(.9)";
   b.style.opacity = "0";
   try {
-    await Promise.all([api("/api/stimme", { person, links: duell.links, rechts: duell.rechts, gewinner }), new Promise((r) => setTimeout(r, 220))]);
+    await Promise.all([api("api/stimme", { person, links: duell.links, rechts: duell.rechts, gewinner }), new Promise((r) => setTimeout(r, 220))]);
     await ladeDuell();
     if (duell) {
       baoJubelt();
@@ -914,9 +932,9 @@ async function rueckgaengig() {
   if (beschaeftigt) return;
   beschaeftigt = true;
   try {
-    const r = await api("/api/rueckgaengig", { person });
+    const r = await api("api/rueckgaengig", { person });
     if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
-    const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
+    const z = await api(`api/duell?person=${encodeURIComponent(person)}`);
     zaehler(z.erledigt);
     fertigZustand(false);
     zeigeDuell(r.duell);
@@ -1020,14 +1038,32 @@ $("blattZu").addEventListener("click", schliesseRezept);
 $("blattHg").addEventListener("click", schliesseRezept);
 
 /* ---------- Rangliste ---------- */
-async function zeigeRangliste() {
+// Das Festmenü: die Besten jeder Kategorie (2 Fleisch, 1 Fisch, 1 Tofu, 2 Gemüse)
+function festmenue(d) {
+  const punkte = [];
+  for (const [kat, k] of Object.entries(d.kategorien))
+    k.rezepte.slice(0, k.ziel).forEach((e, i) => punkte.push({ id: e.id, kat, nr: i + 1, von: k.ziel }));
+  return punkte;
+}
+function festmenueHtml(punkte, verdeckt) {
+  return `<div class="festmenue"><h2>🎆 ${nurIch ? "Dein" : "Unser"} Silvestermenü 🎆</h2>
+    <p>${punkte.length} Gerichte: 2 Fleisch, 1 Fisch, 1 Tofu, 2 Gemüse</p>
+    <div class="menue festmenue-gitter">${punkte.map((p) => { const r = REZEPT[p.id]; return `
+      <button class="menuepunkt${verdeckt ? " verdeckt" : ""}" data-kat="${esc(p.kat)}" data-rezept="${esc(p.id)}">
+        ${bildHtml(r)}<span class="kat">${KAT_ZEICHEN[p.kat] || ""} ${esc(p.kat)}${p.von > 1 ? ` ${p.nr}` : ""}</span>
+        <span class="n">${esc(r.titel)}</span></button>`; }).join("")}</div></div>`;
+}
+
+async function zeigeRangliste(mitShow = false) {
   zeige("rangliste");
   $("ranglisteInhalt").innerHTML = `<p class="leer">Lädt …</p>`;
   try {
-    const d = await api(`/api/rangliste${nurIch ? `?person=${encodeURIComponent(person)}` : ""}`);
+    const d = await api(`api/rangliste${nurIch ? `?person=${encodeURIComponent(person)}` : ""}`);
     if (!d.stimmen) { $("ranglisteInhalt").innerHTML = `<p class="leer">Noch keine Stimmen.</p>`; return; }
     const wer = nurIch ? `Deine ${d.stimmen} Entscheidungen` : `${d.stimmen} Entscheidungen von ${d.teilnehmende.map(esc).join(", ")}`;
-    $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, k]) => `
+    const menue = festmenue(d);
+    const show = mitShow && !wenigBewegung;
+    $("ranglisteInhalt").innerHTML = festmenueHtml(menue, show) + `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, k]) => `
       <div class="gruppe" data-kat="${esc(kat)}"><h2><span class="cn">${KAT_ZEICHEN[kat] || ""}</span>${esc(kat)}<small>die besten ${k.ziel} kommen ins Menü</small></h2><div class="liste">
         ${k.rezepte.map((e, i) => `<button class="eintrag ${e.status}" data-rezept="${esc(e.id)}">
           <span class="platz">${i + 1}</span>
@@ -1036,10 +1072,132 @@ async function zeigeRangliste() {
           <span class="balken"><div style="width:${Math.round(e.quote * 100)}%"></div></span>
         </button>`).join("")}
       </div></div>`).join("");
+    if (show) menueShow(menue);
   } catch (e) { $("ranglisteInhalt").innerHTML = `<p class="leer">${esc(e.message)}</p>`; }
 }
+
+/* ---------- Die grosse Menü-Enthüllung: Trompeten und Explosionen ---------- */
+function tonCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  const ac = gong.ac || (gong.ac = new AC());
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+// Fanfare aus synthetischen Trompeten (Sägezahn, gefiltert, mit Vibrato)
+function trompeten(noten = [[392, .13], [392, .13], [392, .13], [523, .55], [392, .2], [523, .2], [659, .9]]) {
+  try {
+    const ac = tonCtx(); if (!ac) return;
+    let t = ac.currentTime + 0.05;
+    for (const [f, dauer] of noten) {
+      for (const [faktor, laut] of [[1, .16], [1.004, .1], [0.5, .07]]) {   // zwei Trompeten + Posaune darunter
+        const o = ac.createOscillator(), g = ac.createGain(), filter = ac.createBiquadFilter();
+        const vib = ac.createOscillator(), vibG = ac.createGain();
+        o.type = "sawtooth"; o.frequency.value = f * faktor;
+        vib.frequency.value = 5.5; vibG.gain.value = f * 0.006;
+        vib.connect(vibG).connect(o.frequency);
+        filter.type = "lowpass"; filter.frequency.setValueAtTime(900, t); filter.frequency.linearRampToValueAtTime(2600, t + 0.06);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(laut, t + 0.03);
+        g.gain.setValueAtTime(laut, t + dauer * 0.8);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dauer + 0.08);
+        o.connect(filter).connect(g).connect(ac.destination);
+        o.start(t); vib.start(t); o.stop(t + dauer + 0.1); vib.stop(t + dauer + 0.1);
+      }
+      t += dauer;
+    }
+  } catch (e) { /* ohne Ton geht es auch */ }
+}
+// Explosion: Rauschen mit tiefem Wumms
+function wumms(staerke = 1) {
+  try {
+    const ac = tonCtx(); if (!ac) return;
+    const t = ac.currentTime, len = Math.floor(ac.sampleRate * 1.2);
+    const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = buf; f.type = "lowpass"; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(200, t + 0.8);
+    g.gain.value = 0.7 * staerke;
+    n.connect(f).connect(g).connect(ac.destination); n.start(t);
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(35, t + 0.5);
+    og.gain.setValueAtTime(0.8 * staerke, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + 0.65);
+  } catch (e) { /* ohne Ton geht es auch */ }
+}
+// Feuerwerk an einer Stelle des Bildschirms
+function explosion(x, y, farben = ["#E2B24A", "#A6341F", "#FBF4E6", "#86CBE3", "#A9D67C"]) {
+  const box = document.createElement("div");
+  box.className = "feuerwerk"; box.style.left = `${x}px`; box.style.top = `${y}px`;
+  box.innerHTML = `<b>💥</b>`;
+  document.body.append(box);
+  box.querySelector("b").animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(2.6)", opacity: 0 }],
+    { duration: 700, easing: "ease-out" });
+  for (let i = 0; i < 26; i++) {
+    const p = document.createElement("i"), w = Math.random() * Math.PI * 2, weit = 60 + Math.random() * 110;
+    p.style.background = p.style.color = farben[i % farben.length];
+    box.append(p);
+    p.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: `translate(${Math.cos(w) * weit}px, ${Math.sin(w) * weit + 40}px) scale(.3)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.1,.8,.3,1)", fill: "forwards" });
+  }
+  setTimeout(() => box.remove(), 1600);
+}
+function knall(el, staerke = 1) {
+  const r = el.getBoundingClientRect();
+  wumms(staerke);
+  explosion(r.left + r.width / 2, r.top + r.height / 2);
+  document.body.classList.remove("beben"); void document.body.offsetWidth; document.body.classList.add("beben");
+}
+
+let showNr = 0;
+async function menueShow(menue) {
+  const nr = ++showNr;
+  const karten = [...document.querySelectorAll(".festmenue .menuepunkt")];
+  const lebt = () => nr === showNr && $("rangliste").classList.contains("aktiv") && karten[0] && karten[0].isConnected;
+  const aufdecken = () => karten.forEach((k) => k.classList.remove("verdeckt"));
+  bao.unterwegs = true;
+  try {
+    await pause(600);
+    if (!lebt()) return;
+    trompeten();
+    baoJubelt();
+    baoSagt(`TARAAA! {name}, jetzt wird es feierlich! Aus allen Duellen entsteht das offizielle Silvestermenü: 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse. Wer am meisten Duelle gewinnt, kommt rein!`, 9000);
+    await pause(5200);
+    for (const [i, karte] of karten.entries()) {
+      if (!lebt()) return;
+      const p = menue[i], r = REZEPT[p.id];
+      karte.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      await pause(250);
+      const ziel = baoZielBei(karte);
+      await baoSpringe(ziel.x, ziel.y, 320);
+      if (!lebt()) return;
+      karte.classList.remove("verdeckt");
+      knall(karte, 0.8);
+      const titel = p.von > 1 ? `${p.kat} Nummer ${p.nr}` : p.kat;
+      blaseBei(`${titel}: ${r.titel}! 💥`, karte.closest(".festmenue-gitter").getBoundingClientRect());   // breite Blase statt schmaler Karte
+      await pause(2100);
+      blaseWeg();
+    }
+    if (!lebt()) return;
+    await baoSpringe(0, 0, 380);
+    trompeten([[523, .15], [659, .15], [784, .15], [1047, 1.1]]);
+    const gitter = document.querySelector(".festmenue-gitter");
+    for (let i = 0; i < 4; i++) {
+      if (!lebt()) return;
+      const g = gitter.getBoundingClientRect();
+      wumms(0.6);
+      explosion(g.left + Math.random() * g.width, g.top + Math.random() * g.height);
+      await pause(260);
+    }
+    baoJubelt();
+    baoSagt("Das ist das Menü! Feierlich beschlossen vom Zentralkomitee der Küche. Und nein, das ist keine Verhandlungssache! 🎆", 8000);
+  } finally {
+    if (nr === showNr) { aufdecken(); bao.unterwegs = false; }
+  }
+}
 $("ranglisteInhalt").addEventListener("click", (e) => { const b = e.target.closest("[data-rezept]"); if (b) zeigeRezept(b.dataset.rezept); });
-$("fertigRangliste").addEventListener("click", zeigeRangliste);
+$("fertigRangliste").addEventListener("click", () => zeigeRangliste(true));
 $("zumDuell").addEventListener("click", starteDuelle);
 $("filterAlle").addEventListener("click", () => { nurIch = false; $("filterAlle").classList.add("an"); $("filterIch").classList.remove("an"); zeigeRangliste(); });
 $("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").classList.add("an"); $("filterAlle").classList.remove("an"); zeigeRangliste(); });
@@ -1311,6 +1469,7 @@ function baoAbbrechen() {
   if (bao.demoAufraeumen) bao.demoAufraeumen();
   if (!bao.unterwegs) return;
   auftrittNr++;
+  showNr++;   // auch eine laufende Menü-Enthüllung abbrechen
   bao.unterwegs = false;
   blaseWeg();
   $("buehne").querySelectorAll(".seite").forEach(enthuelle);
@@ -1357,7 +1516,7 @@ hochkantMQ.addEventListener("change", hochkantGeaendert);
 /* ---------- Start ---------- */
 (async function start() {
   try {
-    const d = await api("/api/start");
+    const d = await api("api/start");
     d.rezepte.forEach((r) => (REZEPT[r.id] = r));
     START = d;
   } catch (e) { meldung("Server nicht erreichbar"); return; }

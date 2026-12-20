@@ -256,6 +256,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.sende(200, naechstes_duell(person, weiter=q.get("weiter") == "1"))
         if url.path == "/api/rangliste":
             return self.sende(200, rangliste(gueltige_person(q.get("person"))))
+        if url.path == "/manifest.webmanifest":   # für «Zum Home-Bildschirm»: dann ohne Browserleisten
+            return self.sende(200, {
+                "name": "Silvester-Mönitindle", "short_name": "Mönitindle", "start_url": "/",
+                "display": "fullscreen", "orientation": "landscape",
+                "background_color": "#17291d", "theme_color": "#17291d",
+                "icons": [{"src": "/bilder/rong-pu-meister.jpg", "sizes": "any", "type": "image/jpeg"}],
+            }, "application/manifest+json; charset=utf-8")
         if url.path == "/api/gesund":
             return self.sende(200, {"ok": True})
         return self.sende(404, {"fehler": "Nicht gefunden"})
