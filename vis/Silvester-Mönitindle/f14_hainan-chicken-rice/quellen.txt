@@ -1,0 +1,6 @@
+# Sources for f14_hainan-chicken-rice (海南鸡饭 / Hainanese chicken rice) - verified images
+# Found via Bing image search; each image visually verified to show poached chicken served with rice.
+01.jpg | http://msihua.com/wp-content/uploads/2013/03/hainaneseChickenRice_front.jpg
+02.jpg | https://apeachyplate.com/wp-content/uploads/2023/04/hainan-chicken-rice-square.jpg
+03.jpg | https://cdn-akamai.lkk.com/-/media/recipe-hainanese-chicken-rice.jpg?h=969
+04.jpg | https://cookwithdana.com/wp-content/uploads/2022/12/IMG_4354-655x873.jpg

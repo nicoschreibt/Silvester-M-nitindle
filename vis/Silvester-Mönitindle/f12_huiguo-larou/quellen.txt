@@ -1,0 +1,6 @@
+Quellen / sources - f12_huiguo-larou (回锅腊肉, Sichuan twice-cooked pork with peppers)
+All images via Openverse API (CC-licensed Flickr photos), downloaded and visually verified:
+01.jpg  https://live.staticflickr.com/4026/4393337926_3530843b4e_b.jpg
+02.jpg  https://live.staticflickr.com/2814/11739122363_4d96e9a1db_b.jpg
+03.jpg  https://live.staticflickr.com/2644/3880602269_39cbd22c7f_b.jpg
+04.jpg  https://live.staticflickr.com/3747/11739267844_99beec7d75_b.jpg

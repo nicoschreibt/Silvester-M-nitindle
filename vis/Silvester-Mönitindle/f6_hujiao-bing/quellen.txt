@@ -1,0 +1,6 @@
+# Sources for f6_hujiao-bing (胡椒饼 / peppery pork buns) - verified images
+# Found via Bing image search; each image visually verified to show pepper pork buns.
+01.jpg | http://www.kaveyeats.com/wp-content/uploads/2020/11/Taiwanese-Peppery-Pork-Buns.jpg
+02.jpg | https://ak-d.tripcdn.com/images/1mi2v22349talj7u99AEA_W_640_0_R5_Q80.jpg?proc=source/trip
+03.jpg | https://c8.alamy.com/comp/2DE12YT/fuzhou-pork-pepper-buns-a-popular-food-item-at-the-raohe-night-market-in-taipei-taiwan-2DE12YT.jpg
+04.jpg | https://c8.alamy.com/comp/WXJ5PX/taichung-taiwan-golden-brown-baked-crispy-pepper-pork-buns-sticking-on-wall-inside-a-cylindrical-clay-oven-WXJ5PX.jpg

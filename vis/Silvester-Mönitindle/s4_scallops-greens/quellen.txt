@@ -1,0 +1,6 @@
+# Sources for s4_scallops-greens (青菜炒干贝 / scallops stir-fried with green vegetables) - verified images
+# Found via Bing image search; each image visually verified to show scallops with green vegetables.
+01.jpg | http://cdn.cdkitchen.com/recipes/images/2022/03/83986-9729-mx.jpg
+02.jpg | https://1.bp.blogspot.com/-9nJ1XB6cUHs/UYKde-hL2kI/AAAAAAAANIM/zfpZLIsPDyE/s1600/DSC00523.JPG
+03.jpg | https://2.bp.blogspot.com/_00PhuCS4v-0/TCu9PglSk4I/AAAAAAAANmg/aYuUEQTLsqw/s1600/stir+fried+scallops+4.jpg
+04.jpg | https://4.bp.blogspot.com/-fSvk4VpFYPw/UYKc9Qu97NI/AAAAAAAANH0/tubs4IyMspM/s1600/DSC00541.JPG

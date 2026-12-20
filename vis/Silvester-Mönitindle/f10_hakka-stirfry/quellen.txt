@@ -1,0 +1,6 @@
+# Sources for f10_hakka-stirfry (客家小炒 / Hakka-style pork stir-fry) - verified images
+# Found via Bing image search; each image visually verified to show Hakka stir-fry (pork + tofu skin + squid/scallion).
+01.jpg | https://1.bp.blogspot.com/-9fdgReX2RYg/XtKNJbv4hhI/AAAAAAAANHk/hKJulI-vCDEyZEPyhMkhCyclT5F-Oz16wCLcBGAsYHQ/s1600/hakka-style-pork-dried-squid-and-leek-stir-fry-1.jpg
+02.jpg | https://assets.sbs.com.au/dims4/default/d2f8fbd/2147483647/strip/true/crop/1200x675+0+62/resize/1280x720!/quality/90/?url=https:%2F%2Fsbs-au-brightspot.s3.ap-southeast-2.amazonaws.com%2Fdrupal%2Ffood%2Fpublic%2Fhakka-stir-fry-with-pork-and-squid.jpg
+03.jpg | https://c8.alamy.com/comp/3B1615H/a-classic-taiwanese-hakka-stir-fry-with-pork-belly-dried-tofu-squid-and-scallions-3B1615H.jpg
+04.jpg | https://c8.alamy.com/comp/3B16165/a-classic-taiwanese-hakka-stir-fry-with-pork-belly-dried-tofu-squid-and-scallions-3B16165.jpg

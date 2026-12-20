@@ -1,0 +1,6 @@
+# Sources for f7_guotie (锅贴 / pan-fried pork & napa cabbage potstickers) - verified images
+# Found via Bing image search; each image visually verified to show guotie potstickers.
+01.jpg | http://1.bp.blogspot.com/-kgmFs7cOsTA/TvxeVeWi55I/AAAAAAAADWE/oTMTCuEz5J8/s1600/6A.jpg
+02.jpg | https://casuallypeckish.com/wp-content/uploads/2022/06/Pan-fried-pork-and-cabbage-dumplings-5-720x900.jpg
+03.jpg | https://casuallypeckish.com/wp-content/uploads/2022/06/Pan-fried-pork-and-cabbage-dumplings-720x720.jpg
+04.png | https://cookedbysarah.com/wp-content/uploads/2025/09/blogginmedia1_A_round_white_plate_holds_eight_golden-brown_pan-_65c0d367-d350-416e-ae1b-80825c08b1a6-1757964297976.png

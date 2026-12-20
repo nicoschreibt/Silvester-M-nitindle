@@ -1,0 +1,6 @@
+# Sources for f11_fuqi-feipian (夫妻肺片 / beef offal slices in chili oil) - verified images
+# Found via Bing image search; each image visually verified to show sliced beef offal/tripe in red chili oil.
+01.jpg | http://kenjilopezalt.github.io/images/20140628-sichuan-food/20140625-chengdu-fuqi-feipian.jpg
+02.jpg | http://www.chinatourguide.com/china_photos/chengdu/dining/chengdu_fuqi_feipian.jpg
+03.jpg | http://www.zhangjiajietravelguide.com/upload/portal/20241202/9f9a26d6005ecc4ba3b5eef9fb5bce1d.jpg
+04.jpg | https://blog.themalamarket.com/wp-content/uploads/2026/04/fuqi-feipian-final-_2-4x3-saturated.jpg

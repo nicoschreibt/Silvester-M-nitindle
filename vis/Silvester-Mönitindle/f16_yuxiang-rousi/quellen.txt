@@ -1,0 +1,6 @@
+# Sources for f16_yuxiang-rousi (鱼香肉丝 / shredded pork in fish-fragrant sauce) - verified images
+# Found via Bing image search; each image visually verified to show yu-xiang shredded pork.
+01.jpg | https://abztrip.com/wp-content/uploads/2024/09/Yuxiang-shreded-pork.jpg
+02.png | https://cdn.shopify.com/s/files/1/0008/6287/9799/files/1_4efbe2aa-4fd9-4cfd-ad71-89b5bbe70037_480x480.png?v=1627071849
+03.webp | https://emeryrecipe.com/wp-content/uploads/2025/12/s5mosho5nd8ssbsj73na.webp
+04.webp | https://emeryrecipe.com/wp-content/uploads/2025/12/twadejvyyimv6zhyraiz.webp

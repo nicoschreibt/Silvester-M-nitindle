@@ -1,0 +1,6 @@
+Quellen / sources - f9_hongshao-rou (红烧肉, red-braised pork belly)
+All images via Openverse API (CC-licensed Flickr photos), downloaded and visually verified:
+01.jpg  https://live.staticflickr.com/6013/5935721150_1f9b831bcb.jpg
+02.jpg  https://live.staticflickr.com/126/331753978_dfa469d935_m.jpg
+03.jpg  https://live.staticflickr.com/4893/32284895868_508b99be2d.jpg
+04.jpg  https://live.staticflickr.com/4014/4252346825_62409b147b_b.jpg

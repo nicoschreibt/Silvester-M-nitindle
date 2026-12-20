@@ -1,0 +1,6 @@
+# Sources for f8_yansuji (盐酥鸡 / Taiwanese fried chicken bites) - verified images
+# Found via Bing image search; each image visually verified to show yansuji fried chicken bites.
+01.jpg | http://nomadette.com/wp-content/uploads/2022/07/Easy-Air-Fryer-Crispy-Salt-and-Pepper-Chicken.jpg
+02.jpg | http://thefoodconnoisseur.co.uk/wp-content/uploads/2018/10/Yansuji-1024x768.jpg
+03.png | https://blog.misfitsmarket.com/wp-content/uploads/2021/07/popcornchicken_1x1_3.png
+04.jpg | https://christieathome.com/wp-content/uploads/2022/03/Taiwanese-Popcorn-Chicken-1.jpg
