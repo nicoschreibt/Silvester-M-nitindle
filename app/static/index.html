@@ -123,7 +123,21 @@
   .aktionen { display: flex; justify-content: center; margin-top: 10px; }
   .aktionen .mitte { display: flex; gap: 6px; }
   .fertig { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
-  .fertig .gross { font-size: 64px; }
+  .fertig { overflow-y: auto; padding: 6px 0; gap: 10px; }
+  .fertig h1 { font-size: 22px; }
+  .fertig p { margin: 0; color: var(--gold2); }
+  .fertig-knoepfe { display: flex; gap: 10px; align-items: center; }
+  .menue { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 760px; margin-top: 8px; }
+  @media (max-width: 520px) { .menue { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .menuepunkt { background: var(--papier); color: var(--tinte); border-radius: 16px; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+  .menuepunkt .bild { height: 86px; flex: none; }
+  .menuepunkt .kat { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--rot); font-weight: 800; }
+  .menuepunkt .n { font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .gruppe h2 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--gold2); opacity: .85; margin-left: 6px; }
+  .eintrag.raus { opacity: .45; }
+  .eintrag.raus .n { text-decoration: line-through; }
+  .eintrag.gewaehlt .platz { color: var(--gruen); }
+  .eintrag.gewaehlt .balken div { background: var(--gruen); }
 
   /* Rangliste */
   #rangliste { gap: 12px; }
@@ -241,10 +255,11 @@
     <div class="buehne" id="buehne"></div>
   </div>
   <div class="fertig" id="fertig">
-    <div class="gross">🎉</div>
-    <h1>Alles entschieden!</h1>
-    <p>Du hast alle Duelle durch. Schau, was gewinnt.</p>
-    <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
+    <div id="fertigInhalt"></div>
+    <div class="fertig-knoepfe">
+      <button class="kleinknopf" id="nochmals">Nochmals schauen</button>
+      <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
+    </div>
   </div>
   <div class="aktionen" id="aktionen">
     <div class="mitte">
@@ -301,7 +316,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SPEICHER = "moenitindle-name-v2";   // neuer Schlüssel: alle geben ihren Namen neu ein
 
-let REZEPT = {}, person = localStorage.getItem(SPEICHER) || "";
+let REZEPT = {}, START = null, person = localStorage.getItem(SPEICHER) || "";
 let duell = null, beschaeftigt = false, nurIch = false;
 
 async function api(pfad, daten) {
@@ -420,12 +435,47 @@ function fertigZustand(fertig) {
   ["rahmen", "aktionen", "kategorie", "hinweis"].forEach((id) => ($(id).style.display = fertig ? "none" : ""));
 }
 
+const titelListe = (ids) => ids.map((id) => REZEPT[id].titel).join(" und ");
+let bekannteEntscheide = null;   // Kategorien, die beim letzten Laden schon entschieden waren
+
+function neueEntscheide(entschieden) {
+  const neu = Object.keys(entschieden).filter((k) => bekannteEntscheide && !bekannteEntscheide.has(k));
+  bekannteEntscheide = new Set(Object.keys(entschieden));
+  return neu.map((k) => `${k} ist entschieden: ${titelListe(entschieden[k])}! 🎉`).join(" ");
+}
+
+function zeigeSchluss(r) {
+  const z = $("fertigInhalt");
+  if (r.fertig) {
+    const punkte = START.kategorien.flatMap((k) => (r.entschieden[k] || []).map((id) => [k, REZEPT[id]]));
+    z.innerHTML = `<h1>Das Menü steht! 🎉</h1>
+      <div class="menue">${punkte.map(([k, rz]) => `<button class="menuepunkt" data-rezept="${esc(rz.id)}">
+        ${bildHtml(rz)}<span class="kat">${esc(k)}</span><span class="n">${esc(rz.titel)}</span></button>`).join("")}</div>`;
+    $("nochmals").style.display = "none";
+  } else {
+    const offen = START.kategorien.filter((k) => !r.entschieden[k]);
+    z.innerHTML = `<div style="font-size:48px">🍵</div><h1>Du hast deinen Teil erledigt!</h1>
+      <p>Die anderen müssen noch entscheiden: ${esc(offen.join(", "))}.</p>`;
+    $("nochmals").style.display = "";
+  }
+}
+$("fertigInhalt").addEventListener("click", (e) => { const b = e.target.closest("[data-rezept]"); if (b) zeigeRezept(b.dataset.rezept); });
+$("nochmals").addEventListener("click", () => ladeDuell().catch((e) => meldung(e.message)));
+
 async function ladeDuell() {
   const r = await api(`/api/duell?person=${encodeURIComponent(person)}`);
-  zaehler(r.erledigt, r.total);
+  zaehler(r.erledigt);
+  const ansage = neueEntscheide(r.entschieden);
   fertigZustand(!r.duell);
-  if (r.duell) zeigeDuell(r.duell);
-  else { baoJubelt(); baoSagt("{name}, du hast alle Duelle entschieden! 🎉 Schau in der Rangliste, was gewinnt.", 9000); }
+  if (r.duell) {
+    zeigeDuell(r.duell);
+    if (ansage) bao.ansage = ansage;   // nach dem Auftritt
+    return;
+  }
+  zeigeSchluss(r);
+  baoJubelt();
+  if (r.fertig) baoSagt(`${ansage ? ansage + " " : ""}Das Menü steht, {name}! Ich freu mich schon aufs Essen.`, 9000);
+  else baoSagt(ansage || "Gut gemacht, {name}! Jetzt sind die anderen dran.", 8000);
 }
 
 async function starteDuelle() {
@@ -467,7 +517,8 @@ async function rueckgaengig() {
     const r = await api("/api/rueckgaengig", { person });
     if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
     const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
-    zaehler(z.erledigt, z.total);
+    zaehler(z.erledigt);
+    bekannteEntscheide = new Set(Object.keys(z.entschieden));
     fertigZustand(false);
     zeigeDuell(r.duell);
     meldung("Letzte Wahl zurückgenommen");
@@ -577,10 +628,10 @@ async function zeigeRangliste() {
     const d = await api(`/api/rangliste${nurIch ? `?person=${encodeURIComponent(person)}` : ""}`);
     if (!d.stimmen) { $("ranglisteInhalt").innerHTML = `<p class="leer">Noch keine Stimmen.</p>`; return; }
     const wer = nurIch ? `Deine ${d.stimmen} Entscheidungen` : `${d.stimmen} Entscheidungen von ${d.teilnehmende.map(esc).join(", ")}`;
-    $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, liste]) => `
-      <div class="gruppe"><h2>${esc(kat)}</h2><div class="liste">
-        ${liste.map((e, i) => `<button class="eintrag${i === 0 && e.duelle ? " erster" : ""}" data-rezept="${esc(e.id)}">
-          <span class="platz">${i + 1}</span>
+    $("ranglisteInhalt").innerHTML = `<p class="leer">${wer}</p>` + Object.entries(d.kategorien).map(([kat, k]) => `
+      <div class="gruppe"><h2>${esc(kat)}<small>${k.entschieden ? "entschieden ✓" : `noch ${k.im_rennen} im Rennen, ${k.ziel} kommen ins Menü`}</small></h2><div class="liste">
+        ${k.rezepte.map((e, i) => `<button class="eintrag ${e.status}" data-rezept="${esc(e.id)}">
+          <span class="platz">${e.status === "gewaehlt" ? "✓" : e.status === "raus" ? "✗" : i + 1}</span>
           <span class="n">${esc(REZEPT[e.id].titel)}</span>
           <span class="zahl">${e.siege} / ${e.duelle}</span>
           <span class="balken"><div style="width:${Math.round(e.quote * 100)}%"></div></span>
@@ -609,7 +660,8 @@ const BAO_TIPPS = {
     "⚠ heisst: Diese Zutat ist in der Schweiz schwer zu bekommen.",
     "Verwischt? «↶ Zurück» nimmt deine letzte Wahl zurück.",
     "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
-    "Du musst nicht alle Duelle machen, {name}. Jedes einzelne hilft!",
+    "Wer zwei Duelle verliert, fliegt raus. Am Ende bleiben 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse übrig.",
+    "Alle spielen zusammen, {name}: Deine Stimmen und die der anderen zählen gemeinsam.",
   ],
   rangliste: [
     "Schau mal, {name}: Hier siehst du, wer gewinnt. «3 / 5» heisst 3 von 5 Duellen gewonnen.",
@@ -726,10 +778,14 @@ async function baoAuftritt() {
     bao.erklaert = true;
     bao.index.duell = 2;
     baoSagt("Und jetzt du, {name}! Wisch die Karte zum Rezept, das du lieber kochen würdest: nach links fürs linke, nach rechts fürs rechte.", 9000);
+  } else if (bao.ansage) {
+    baoJubelt();
+    baoSagt(bao.ansage, 8000);
   } else if (bao.nachher) {
     baoSagt(bao.nachher);
   }
   bao.nachher = null;
+  bao.ansage = null;
 }
 
 /* Fun Facts: Bao lässt zu zufälligen Zeiten etwas fallen */
@@ -796,6 +852,7 @@ $("sprechblase").addEventListener("click", () => $("sprechblase").classList.remo
   try {
     const d = await api("/api/start");
     d.rezepte.forEach((r) => (REZEPT[r.id] = r));
+    START = d;
   } catch (e) { meldung("Server nicht erreichbar"); return; }
   if (person) starteDuelle(); else nameAnsicht();
 })();
