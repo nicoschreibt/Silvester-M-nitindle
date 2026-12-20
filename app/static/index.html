@@ -45,8 +45,6 @@
   header .wer small { display: block; font-weight: 400; color: var(--gold2); opacity: .8; font-size: 12px; }
   header .rechts { margin-left: auto; display: flex; gap: 6px; }
   .kleinknopf { border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 7px 12px; font-size: 14px; }
-  .fortschritt { height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; margin: 10px 0 6px; overflow: hidden; }
-  .fortschritt div { height: 100%; width: 0; background: var(--gold); transition: width .3s; }
 
   /* Duell */
   #duell { gap: 6px; }
@@ -54,15 +52,16 @@
   .hinweis { text-align: center; color: rgba(251,244,230,.6); font-size: 13px; }
   .buehne-rahmen { flex: 1; display: flex; align-items: stretch; position: relative; min-height: 380px; }
   .buehne {
-    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 0; position: relative;
-    background: var(--papier); color: var(--tinte); border-radius: 22px; overflow: hidden;
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(110px, 1fr) auto; gap: 0; position: relative;
+    background: var(--papier); color: var(--tinte); border-radius: 22px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     box-shadow: 0 18px 40px rgba(0,0,0,.45); touch-action: pan-y; user-select: none; -webkit-user-select: none;
     transition: transform .25s ease, opacity .25s ease;
   }
   .buehne.ziehen { transition: none; }
   .buehne.rein { animation: rein .28s ease-out; }
   @keyframes rein { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
-  .seite { position: relative; padding: 18px 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .seite { position: relative; padding: 14px 12px 14px; display: grid; grid-row: 1 / 3; grid-template-rows: subgrid; min-width: 0; }
+  .seite .daten { padding-top: 12px; }
   .seite + .seite { border-left: 2px dashed rgba(179,38,30,.25); }
   .seite .wahl {
     position: absolute; inset: 0; background: rgba(47,125,79,.16); border: 4px solid var(--gruen); border-radius: 22px;
@@ -73,19 +72,39 @@
   .titel { font-weight: 800; font-size: 17px; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
   .zusatz { color: var(--grau); font-style: italic; font-size: 13px; margin-top: -6px; }
   .anpreisung { font-size: 14px; line-height: 1.35; color: var(--rot); font-weight: 600; }
-  .bild { flex: 1 1 0; min-height: 90px; border-radius: 14px; overflow: hidden; container-type: size;
-    background: linear-gradient(135deg, #f8e7bf, #f0c486); display: grid; place-items: center; }
+  .bild { position: relative; min-height: 0; border-radius: 16px; overflow: hidden; container-type: size;
+    display: grid; place-items: center; --hg1: #ffe1b0; --hg2: #e98b4a; --hg3: #c4572c;
+    background: radial-gradient(120% 90% at 30% 15%, var(--hg1), var(--hg2) 60%, var(--hg3)); }
+  .bild[data-kat="Fisch"]  { --hg1: #d4f1f6; --hg2: #6fb7cf; --hg3: #2f7d9c; }
+  .bild[data-kat="Tofu"]   { --hg1: #fff4dc; --hg2: #e7c98f; --hg3: #c09656; }
+  .bild[data-kat="Gemüse"] { --hg1: #e4f6c8; --hg2: #8cc366; --hg3: #4f8a3a; }
+  .bild::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(rgba(255,255,255,.22) 1.4px, transparent 1.6px) 0 0 / 18px 18px; }
+  .teller { position: relative; width: min(74cqh, 82cqw); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle, #fffdf8 0 52%, #efe6d6 53%, #fffaf0 60%, #fffaf0 66%, #e2d5bf 100%);
+    box-shadow: 0 12px 26px rgba(40,15,5,.35), inset 0 -5px 10px rgba(0,0,0,.08); transform: translateY(-6%); }
+  .teller span { line-height: 1; filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); }
+  .teller .haupt { font-size: min(34cqh, 38cqw); }
+  .teller .neben { position: absolute; font-size: min(17cqh, 19cqw); }
+  .teller .n1 { right: 2%; bottom: 4%; transform: rotate(12deg); }
+  .teller .n2 { left: 0; bottom: 12%; transform: rotate(-14deg); }
+  .teller .n3 { right: 6%; top: 4%; }
   .bild img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  .bild .emoji { font-size: clamp(22px, 55cqh, 72px); line-height: 1; letter-spacing: -.08em; }
   .daten { display: flex; flex-direction: column; gap: 10px; }
   .meta { margin-top: 0; }
   .seite .anpreisung, .seite .daten { transition: opacity .45s ease, transform .5s cubic-bezier(.2, 1.5, .4, 1); }
   /* Bildphase: grosses Bild, Satz als Unterschrift darauf, Daten noch versteckt */
   .buehne.bildphase .daten { display: none; }
-  .buehne.bildphase .bild { flex: 1 1 auto; }
-  .buehne.bildphase .bild .emoji { font-size: clamp(30px, 32cqmin, 110px); }
-  .buehne.bildphase .anpreisung { position: absolute; left: 20px; right: 20px; bottom: 22px; z-index: 1;
-    background: rgba(255, 248, 236, .94); border-radius: 12px; padding: 8px 10px; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  /* Satz als Bildunterschrift: Verlauf nur am unteren Rand, damit das Bild sichtbar bleibt */
+  .bild .anpreisung { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; margin: 0;
+    padding: 26px 10px 8px; color: #fff; font-size: 13px; line-height: 1.3; font-weight: 600;
+    background: linear-gradient(to bottom, rgba(30,10,5,0), rgba(30,10,5,.55) 45%, rgba(30,10,5,.75));
+    text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .bild .anpreisung.verborgen { transform: translateY(100%); }
+  /* Datenphase: Bild ist kleiner, also Teller nach oben und Unterschrift flacher */
+  .buehne:not(.bildphase) .teller { transform: translateY(-16%); }
+  .buehne:not(.bildphase) .bild .anpreisung { padding-top: 16px; font-size: 12.5px;
+    background: linear-gradient(to bottom, rgba(30,10,5,0), rgba(30,10,5,.6) 40%, rgba(30,10,5,.78)); }
   .buehne.datenrein .daten { animation: rein .35s ease-out; }
   .seite .verborgen { opacity: 0; transform: scale(.85); transition-delay: 0s; }
   .blatt .bild { max-height: 200px; height: 200px; margin: 10px 0; }
@@ -97,7 +116,7 @@
   .warnung { color: #8a4b00; }
   .rezeptknopf { margin-top: 6px; border: 1.5px solid var(--rot); color: var(--rot); border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 14px; }
   .vs {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%;
+    position: absolute; left: 50%; top: 22px; transform: translateX(-50%); width: 46px; height: 46px; border-radius: 50%;
     background: var(--rot); color: var(--gold2); display: grid; place-items: center; font-weight: 900; font-size: 15px;
     box-shadow: 0 0 0 4px var(--papier); pointer-events: none; z-index: 2;
   }
@@ -170,16 +189,15 @@
   /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
   @media (orientation: landscape) and (max-height: 540px) {
     .ansicht { max-width: 1000px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    #duell.aktiv { display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
-    #duell header { grid-column: 1 / -1; }
-    #duell .fortschritt { grid-column: 1 / -1; margin: 2px 0; }
-    #duell .kategorie { grid-column: 1 / -1; margin: 0; }
+    #duell.aktiv { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
+    #duell .kategorie { grid-column: 1 / -1; grid-row: 1; margin: 0; }
     #duell .hinweis { display: none; }
-    .buehne-rahmen { grid-column: 1; grid-row: 4; min-height: 0; }
-    .fertig { grid-column: 1 / -1; grid-row: 4; }
-    .aktionen { grid-column: 1; grid-row: 5; margin-top: 0; }
-    .seite { padding: 12px 22px 10px 14px; gap: 6px; overflow-y: auto; }
-    .seite + .seite { padding: 12px 14px 10px 30px; }
+    .buehne-rahmen { grid-column: 1; grid-row: 2; min-height: 0; }
+    .fertig { grid-column: 1 / -1; grid-row: 2; }
+    .aktionen { grid-column: 1; grid-row: 3; margin-top: 0; }
+    .seite { padding: 10px 22px 10px 12px; }
+    .seite .daten { padding-top: 8px; }
+    .seite + .seite { padding: 10px 12px 10px 28px; }
     .zeichen { font-size: 24px; }
     .titel { font-size: 16px; }
     .meta { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
@@ -217,14 +235,6 @@
 </section>
 
 <section id="duell" class="ansicht">
-  <header>
-    <div class="wer"><span id="werName"></span><small id="zaehler"></small></div>
-    <div class="rechts">
-      <button class="kleinknopf" id="zurRangliste">Rangliste</button>
-      <button class="kleinknopf" id="wechseln" aria-label="Name wechseln">👤</button>
-    </div>
-  </header>
-  <div class="fortschritt"><div id="balken"></div></div>
   <div class="kategorie" id="kategorie"></div>
   <div class="hinweis" id="hinweis">← wischen zum Favoriten →</div>
   <div class="buehne-rahmen" id="rahmen">
@@ -320,7 +330,6 @@ function nameAnsicht() {
   setTimeout(() => $("nameFeld").focus(), 300);
 }
 $("andererName").addEventListener("submit", (e) => { e.preventDefault(); const n = $("nameFeld").value.trim(); if (n) setzePerson(n); });
-$("wechseln").addEventListener("click", nameAnsicht);
 
 /* ---------- Querformat ---------- */
 // Sperren geht nur auf Android (Chrome) und nur im Vollbild; iPhones können es nicht.
@@ -341,13 +350,12 @@ function setzePerson(n) {
   querSperren();
   person = n.replace(/\s+/g, " ").slice(0, 40);
   localStorage.setItem(SPEICHER, person);
-  $("werName").textContent = person;
   starteDuelle();
 }
 
 /* ---------- Duell ---------- */
 function chili(stufe) {
-  return `<span class="chili" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">🌶</i>`).join("")}</span>`;
+  return `<span class="chili" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">🌶️</i>`).join("")}</span>`;
 }
 
 // Ersatzbild, solange kein Foto unter app/static/bilder/<id>.jpg liegt
@@ -358,11 +366,18 @@ const BILD_EMOJI = {
   t1: "🦆🥢", t2: "🍲🥚", t3: "🍲🌶️", t4: "🐾🌶️",
   g12: "🍆🌶️", g1: "🥬🧄", g6: "🥒🧄", g10: "🥬🌶️", g9: "🧄🥓", g4: "🍄🌶️", g7: "🌱🥢", g13: "🌿🐷",
 };
-function bildHtml(r, klasse = "") {
+function emojis(text) {
+  return window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(text)].map((x) => x.segment) : Array.from(text);
+}
+function tellerHtml(text) {
+  const [haupt, ...neben] = emojis(text);
+  return `<div class="teller" aria-hidden="true"><span class="haupt">${haupt}</span>${neben.map((e, i) => `<span class="neben n${i + 1}">${e}</span>`).join("")}</div>`;
+}
+function bildHtml(r, klasse = "", drauf = "") {
   const inhalt = r.bild
     ? `<img src="/bilder/${encodeURIComponent(r.bild)}" alt="${esc(r.titel)}" draggable="false">`
-    : `<span class="emoji" aria-hidden="true">${BILD_EMOJI[r.id] || "🥢"}</span>`;
-  return `<div class="bild ${klasse}">${inhalt}</div>`;
+    : tellerHtml(BILD_EMOJI[r.id] || "🥢");
+  return `<div class="bild ${klasse}" data-kat="${esc(r.kategorie)}">${inhalt}${drauf}</div>`;
 }
 
 function seiteHtml(r, seite) {
@@ -370,8 +385,7 @@ function seiteHtml(r, seite) {
   const schwer = r.schwer_erhaeltlich ? `<div class="zeile warnung">⚠ <span>Schwer erhältlich: ${esc(r.schwer_erhaeltlich)}</span></div>` : "";
   return `<div class="seite" data-seite="${seite}">
     <div class="wahl"><span>✓ Das!</span></div>
-    ${bildHtml(r)}
-    <div class="anpreisung verborgen">${esc(r.anpreisung)}</div>
+    ${bildHtml(r, "", `<div class="anpreisung verborgen">${esc(r.anpreisung)}</div>`)}
     <div class="daten">
       <div class="zeichen">${esc(r.zeichen)}</div>
       <div class="titel">${esc(r.titel)}</div>${zusatz}
@@ -399,8 +413,6 @@ function zeigeDuell(d) {
 let erledigtBisher = 0;
 function zaehler(erledigt, total) {
   erledigtBisher = erledigt;
-  $("zaehler").textContent = `${erledigt} von ${total} Duellen`;
-  $("balken").style.width = `${Math.min(100, (100 * erledigt) / total)}%`;
 }
 
 function fertigZustand(fertig) {
@@ -417,7 +429,7 @@ async function ladeDuell() {
 }
 
 async function starteDuelle() {
-  $("werName").textContent = person;
+  planeFunFact();
   zeige("duell");
   try { await ladeDuell(); } catch (e) { meldung(e.message); }
 }
@@ -577,7 +589,6 @@ async function zeigeRangliste() {
   } catch (e) { $("ranglisteInhalt").innerHTML = `<p class="leer">${esc(e.message)}</p>`; }
 }
 $("ranglisteInhalt").addEventListener("click", (e) => { const b = e.target.closest("[data-rezept]"); if (b) zeigeRezept(b.dataset.rezept); });
-$("zurRangliste").addEventListener("click", zeigeRangliste);
 $("fertigRangliste").addEventListener("click", zeigeRangliste);
 $("zumDuell").addEventListener("click", starteDuelle);
 $("filterAlle").addEventListener("click", () => { nurIch = false; $("filterAlle").classList.add("an"); $("filterIch").classList.remove("an"); zeigeRangliste(); });
@@ -599,7 +610,6 @@ const BAO_TIPPS = {
     "Verwischt? «↶ Zurück» nimmt deine letzte Wahl zurück.",
     "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
     "Du musst nicht alle Duelle machen, {name}. Jedes einzelne hilft!",
-    "Oben rechts in der «Rangliste» siehst du, was gerade vorne liegt.",
   ],
   rangliste: [
     "Schau mal, {name}: Hier siehst du, wer gewinnt. «3 / 5» heisst 3 von 5 Duellen gewonnen.",
@@ -722,12 +732,53 @@ async function baoAuftritt() {
   bao.nachher = null;
 }
 
+/* Fun Facts: Bao lässt zu zufälligen Zeiten etwas fallen */
+const BAO_FAKTEN = [
+  "Ich mag Salatsauce.",
+  "Sichuan-Pfeffer ist gar kein Pfeffer, sondern die Fruchtschale eines Rautengewächses, verwandt mit Zitrusfrüchten. Darum kribbelt er so.",
+  "China hat acht grosse Regionalküchen, darunter Sichuan, Hunan und Kanton.",
+  "«Fisch-duftend» heisst so, weil man diese Würze früher für Fisch verwendete. Fisch ist keiner drin!",
+  "Zum Neujahr isst man im Norden Chinas Teigtaschen. Sie sehen aus wie alte Silberbarren und sollen Reichtum bringen.",
+  "Fisch gehört an Neujahr auf den Tisch: 鱼 (yú) klingt wie 余, «Überfluss».",
+  "Das rauchige Aroma aus dem glühend heissen Wok heisst auf Kantonesisch «Wok Hei», der Atem des Woks.",
+  "Steck deine Stäbchen nie senkrecht in den Reis. Das erinnert an Räucherstäbchen bei Beerdigungen.",
+  "Tofu gibt es in China seit rund 2000 Jahren. Der Legende nach hat ihn ein Prinz der Han-Dynastie erfunden.",
+  "Chili kam erst vor rund 400 Jahren aus Amerika nach China. Vorher war die Sichuan-Küche gar nicht chili-scharf!",
+  "Fünf-Gewürze-Pulver enthält meist Sternanis, Cassia-Zimt, Fenchel, Nelken und Sichuan-Pfeffer.",
+  "Die berühmte Chilibohnenpaste aus Pixian reift oft monatelang in Tonkrügen unter freiem Himmel.",
+  "«Hong Shao» heisst «rot geschmort». Die Farbe kommt von karamellisiertem Zucker und Sojasauce.",
+  "Mao Zedong soll rot geschmortes Schweinefleisch geliebt haben. Darum trägt ein Rezept seinen Namen.",
+  "Mu-Err-Pilze schmecken fast nach nichts. Man liebt sie wegen ihres knackigen Bisses.",
+  "Shaoxing-Reiswein ist nach einer Stadt bei Hangzhou benannt und reift oft jahrelang.",
+  "In Taiwan isst man abends gern auf dem Nachtmarkt: Fried Chicken, Bubble Tea und Stinktofu.",
+];
+let faktStapel = [];
+function planeFunFact() {
+  clearTimeout(bao.faktTimer);
+  bao.faktTimer = setTimeout(() => {
+    const frei = $("duell").classList.contains("aktiv") && !bao.unterwegs && !document.hidden
+      && !$("sprechblase").classList.contains("an") && !$("blatt").classList.contains("offen");
+    if (frei) {
+      if (!faktStapel.length) faktStapel = [...BAO_FAKTEN].sort(() => Math.random() - 0.5);
+      baoJubelt();
+      baoSagt("Fun Fact: " + faktStapel.pop(), 8000);
+    }
+    planeFunFact();
+  }, 25000 + Math.random() * 50000);   // alle 25 bis 75 Sekunden
+}
+
 function zuDaten() {
   const b = $("buehne");
   if (!b.classList.contains("bildphase")) return;
   b.querySelectorAll(".seite").forEach(enthuelle);
   b.classList.remove("bildphase");
   b.classList.add("datenrein");
+  setTimeout(() => {
+    const art = wenigBewegung ? "auto" : "smooth";
+    b.scrollTo({ top: b.scrollHeight, behavior: art });
+    const unten = b.getBoundingClientRect().bottom - window.innerHeight;
+    if (unten > 0) window.scrollBy({ top: unten + 8, behavior: art });
+  }, 150);
 }
 
 function baoAbbrechen() {
