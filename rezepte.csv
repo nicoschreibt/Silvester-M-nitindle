@@ -1,0 +1,32 @@
+﻿id,kategorie,rezept,stimmen,abstimmende,aktiv_min,passiv_min,schaerfe_1_bis_4,schaerfe,schwer_erhaeltlich
+s4,Fisch,Jakobsmuscheln mit grünem Gemüse (青菜炒干贝),4,"Bästulongo, Lisa, Nico, Olga",25,20,1,mild,
+g1,Gemüse,Stir-Fried Water Spinach Leaves with Garlic (chao kong xin cai),4,"Bästulongo, Lisa, Nico, Olga",10,0,1,mild,
+g12,Gemüse,Fisch-duftende Auberginen (鱼香茄子),4,"Bästulongo, Lisa, Nico, Olga",25,30,2,leicht scharf,
+f12,Fleisch,Pfannengerührter Sichuan-Räucherspeck (回锅腊肉),3,"Bästulongo, Lisa, Olga",20,25,2,leicht scharf,Sichuan-Räucherspeck
+g6,Gemüse,Geschlagene Gurke in Knoblauch-Sauce (凉拌黄瓜),3,"Lisa, Nico, Olga",15,30,2,leicht scharf,
+t1,Tofu,Falsche Ente (素鸭),3,"Bästulongo, Lisa, Nico",45,75,1,mild,
+t2,Tofu,Tofu nach Art des Nordens (北方豆腐),3,"Bästulongo, Lisa, Olga",30,20,1,mild,
+s5,Fisch,Frittierte Tintenfischblumen mit Paprika (辣椒炒苏东),2,"Bästulongo, Lisa",30,0,2,leicht scharf,Tintenfisch
+f13,Fleisch,Zitronen-Poulet (柠檬鸡),2,"Bästulongo, Lisa",30,60,1,mild,
+f15,Fleisch,Knuspriges geschnetzeltes Rindfleisch (香脆牛肉片),2,"Bästulongo, Lisa",30,0,2,leicht scharf,
+f2,Fleisch,Chairman Mao’s Red-Braised Pork (mao shi hong shao rou),2,"Lisa, Olga",20,70,1,mild,
+f9,Fleisch,Red-Braised Pork Belly (Hong Shao Rou),2,"Lisa, Olga",20,100,1,mild,
+g10,Gemüse,Chili-Kohl-Pfanne (炙莲花白),2,"Lisa, Nico",15,0,3,scharf,
+g4,Gemüse,Süss-scharfer Mu-Err-Salat (凉拌木耳),2,"Bästulongo, Lisa",15,30,2,leicht scharf,
+g9,Gemüse,Knoblauchstiele mit Räucherspeck (腊肉炒蒜薹),2,"Bästulongo, Olga",15,0,1,mild,Knoblauchstiele und Räucherspeck
+t3,Tofu,Tofu nach Hausfrauenart (家常豆腐),2,"Bästulongo, Olga",25,0,3,scharf,
+s1,Fisch,Fragrant-and-Hot Prawns (xiang la xia),1,Nico,25,5,3,scharf,
+s3,Fisch,Quallen-Poulet-Salat (凉拌鸡丝海蜇),1,Bästulongo,30,45,1,mild,Quallen
+f10,Fleisch,Hakka-Style Pork Stir-Fry (Ke Jia Xiao Chao),1,Bästulongo,30,30,2,leicht scharf,Squid und Chinese celery
+f11,Fleisch,«Ehepaar»-Innereien-Scheiben (夫妻肺片),1,Bästulongo,30,150,4,sehr scharf,"Kutteln, Rinderbeinscheibe, Sandingwer, schwarzer Kardamom"
+f14,Fleisch,Poulet Hainan (海南鸡饭),1,Olga,30,45,2,leicht scharf,
+f16,Fleisch,Fisch-duftende Schweinestreifen (鱼香肉丝),1,Bästulongo,20,30,3,scharf,
+f3,Fleisch,Beef with Cumin (zi ran niu rou),1,Nico,20,5,3,scharf,
+f4,Fleisch,"General Tso’s Chicken, Taiwan version (zuo zong tang ji)",1,Nico,30,10,3,scharf,
+f5,Fleisch,Numbing-and-Hot Chicken,1,Nico,25,5,3,scharf,
+f6,Fleisch,Peppery Pork Buns (Hu Jiao Bing),1,Lisa,40,110,1,mild,
+f7,Fleisch,Pan-Fried Pork and Napa Cabbage Pot Stickers (Guotie),1,Nico,60,30,1,mild,
+f8,Fleisch,Fried Chicken Bites (Yan Su Ji),1,Lisa,25,5,1,mild,
+g13,Gemüse,Selleriepfanne mit Hackfleisch (烂肉西芹),1,Bästulongo,20,0,3,scharf,
+g7,Gemüse,Feine grüne Bohnen in Ingwer-Sauce (姜汁豇豆),1,Olga,10,5,1,mild,
+t4,Tofu,«Bärenpfoten»-Tofu (熊掌豆腐),1,Bästulongo,30,0,2,leicht scharf,
