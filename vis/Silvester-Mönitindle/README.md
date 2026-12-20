@@ -30,19 +30,19 @@ Die Quell-URLs jedes gespeicherten Bildes stehen in der Datei `quellen.txt` im j
 | `t1` | Tofu | Falsche Ente (素鸭) | 3 | `t1_mock-duck/` | ✅ 2 Bilder, quellen.txt: ja |
 | `t2` | Tofu | Tofu nach Art des Nordens (北方豆腐) | 3 | `t2_northern-tofu/` | ✅ 2 Bilder, quellen.txt: ja |
 | `t3` | Tofu | Tofu nach Hausfrauenart (家常豆腐) | 2 | `t3_home-style-tofu/` | ⚠️ nur 1 Bild (Ziel: 2–4), quellen.txt: ja |
-| `t4` | Tofu | «Bärenpfoten»-Tofu (熊掌豆腐) | 1 | `t4_bears-paw-tofu/` | ⚠️ keine verifizierten Bilder gefunden, quellen.txt: ja |
+| `t4` | Tofu | «Bärenpfoten»-Tofu (熊掌豆腐) | 1 | `t4_bears-paw-tofu/` | ✅ 1 Bild (selbst eingefügt), quellen.txt: ja |
 | `g1` | Gemüse | Stir-Fried Water Spinach Leaves with Garlic (chao kong xin cai) | 4 | `g1_water-spinach/` | ✅ 4 Bilder, quellen.txt: ja |
 | `g10` | Gemüse | Chili-Kohl-Pfanne (炙莲花白) | 2 | `g10_chili-cabbage/` | ✅ 2 Bilder, quellen.txt: ja |
 | `g12` | Gemüse | Fisch-duftende Auberginen (鱼香茄子) | 4 | `g12_yuxiang-qiezi/` | ✅ 4 Bilder, quellen.txt: ja |
 | `g13` | Gemüse | Selleriepfanne mit Hackfleisch (烂肉西芹) | 1 | `g13_celery-pork/` | ✅ 2 Bilder, quellen.txt: ja |
 | `g4` | Gemüse | Süss-scharfer Mu-Err-Salat (凉拌木耳) | 2 | `g4_wood-ear-salad/` | ✅ 2 Bilder, quellen.txt: ja |
 | `g6` | Gemüse | Geschlagene Gurke in Knoblauch-Sauce (凉拌黄瓜) | 3 | `g6_smashed-cucumber/` | ✅ 4 Bilder, quellen.txt: ja |
-| `g7` | Gemüse | Feine grüne Bohnen in Ingwer-Sauce (姜汁豇豆) | 1 | `g7_ginger-beans/` | ⚠️ keine verifizierten Bilder gefunden, quellen.txt: ja |
-| `g9` | Gemüse | Knoblauchstiele mit Räucherspeck (腊肉炒蒜薹) | 2 | `g9_garlic-scapes/` | ⚠️ keine verifizierten Bilder gefunden, quellen.txt: ja |
+| `g7` | Gemüse | Feine grüne Bohnen in Ingwer-Sauce (姜汁豇豆) | 1 | `g7_ginger-beans/` | ✅ 1 Bild (selbst eingefügt), quellen.txt: ja |
+| `g9` | Gemüse | Knoblauchstiele mit Räucherspeck (腊肉炒蒜薹) | 2 | `g9_garlic-scapes/` | ✅ 1 Bild (selbst eingefügt), quellen.txt: ja |
 
 ## Hinweise
 
 - Ordnernamen: Rezept-ID aus `rezepte.csv` + englischer Kurzname (z. B. `g12` → `g12_yuxiang-qiezi`).
 - Bilder heißen `01.jpg`, `02.jpg`, … (ein paar `.png`/`.webp`).
-- ⚠️ = weniger als 2 verifizierte Bilder: Für `g9`, `g7`, `t4` gab es keine eindeutig passenden Fotos auf den erreichbaren Quellen (nur rohe Zutaten bzw. andere Gerichte – die wurden verworfen); `t3` hat nur 1 eindeutiges Bild. Diese Ordner enthalten nur `quellen.txt` mit Notiz.
+- ⚠️ = nur 1 verifiziertes Bild: `t3`. Für `g9`, `g7` und `t4` wurden die Bilder nachträglich von Hand eingefügt.
 - Die endgültige Auswahl entscheidet die Duell-App (`app/`), nicht die Anzahl Stimmen oder Bilder.

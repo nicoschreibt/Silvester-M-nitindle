@@ -176,7 +176,7 @@
   /* Rong Pu, der alte Meister (Maskottchen; im Code heisst er noch «bao») */
   #rangliste header { justify-content: flex-end; }   /* oben links steht Rong Pu */
   .bao { position: fixed; left: max(8px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); z-index: 9;
-    width: 64px; height: 64px; padding: 0; }
+    width: 84px; height: 84px; padding: 0; }
   .bao svg { width: 100%; height: 100%; overflow: visible; animation: tanzen 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
   .bao .arm-l { transform-origin: 34px 66px; animation: winken-l .7s ease-in-out infinite alternate; }
   .bao .arm-r { transform-origin: 66px 66px; animation: winken-r .7s ease-in-out infinite alternate; }
@@ -185,11 +185,21 @@
     50% { transform: translateY(0) rotate(6deg); } 75% { transform: translateY(-5px) rotate(0); } }
   @keyframes winken-l { from { transform: rotate(10deg); } to { transform: rotate(-35deg); } }
   @keyframes winken-r { from { transform: rotate(-10deg); } to { transform: rotate(35deg); } }
+  .bao .requisit { display: none; }
+  .bao.bewaffnet .requisit { display: inline; }
+  /* verrückt rollende Glupschaugen und wackelnder Hut */
+  .bao .pupille-l { animation: augen-l 2.3s ease-in-out infinite; }
+  .bao .pupille-r { animation: augen-r 1.7s ease-in-out infinite; }
+  .bao .hut { transform-origin: 50px 31px; animation: hut-wackeln 1.4s ease-in-out infinite; }
+  @keyframes augen-l { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2.2px, 1.6px); } 50% { transform: translate(1px, 2.2px); } 75% { transform: translate(-1.5px, -0.5px); } }
+  @keyframes augen-r { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(1.4px, -1.6px); } 60% { transform: translate(-1.6px, 0.6px); } }
+  @keyframes hut-wackeln { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg) translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .bao .pupille-l, .bao .pupille-r, .bao .hut { animation: none; } }
   @keyframes tippen { from { transform: translateY(0); } to { transform: translateY(-2px); } }
   @keyframes jubel { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-22px) rotate(-180deg) scale(1.1); }
     70% { transform: translateY(-4px) rotate(-360deg); } 100% { transform: translateY(0) rotate(-360deg); } }
-  .sprechblase { position: fixed; left: max(76px, calc(env(safe-area-inset-left) + 68px)); top: max(28px, calc(env(safe-area-inset-top) + 24px)); z-index: 9;
-    max-width: min(280px, calc(100vw - 96px)); background: var(--papier); color: var(--tinte); border-radius: 16px 16px 16px 4px;
+  .sprechblase { position: fixed; left: max(96px, calc(env(safe-area-inset-left) + 88px)); top: max(36px, calc(env(safe-area-inset-top) + 32px)); z-index: 9;
+    max-width: min(280px, calc(100vw - 116px)); background: var(--papier); color: var(--tinte); border-radius: 16px 16px 16px 4px;
     padding: 10px 14px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35);
     opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 0; transition: opacity .2s, transform .2s; pointer-events: none; }
   .sprechblase.an { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
@@ -242,7 +252,7 @@
   /* Wahl: Stimme wird abgestempelt */
   .seite .wahl { background: rgba(200,164,85,.16); border: 3px solid var(--gold); border-radius: 8px; align-items: center; padding-top: 0; z-index: 3; }
   .seite .wahl span { background: rgba(245,233,211,.92); color: var(--rot); border: 3px double var(--rot); border-radius: 6px; padding: 4px 14px 6px;
-    font-size: 15px; font-weight: 800; transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+    font-size: 15px; font-weight: 800; transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center; line-height: 1.05; max-width: 88%; text-align: center; }
   .seite .wahl span b { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 36px; }
   .seite .wahl.stempeln span { animation: stempeln .3s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes stempeln { from { transform: rotate(-12deg) scale(1.9); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
@@ -250,7 +260,9 @@
 
   /* Namensseite mit Plakat */
   #name .namen-text { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .plakat { max-width: 100%; max-height: 42dvh; border: 6px solid var(--papier); outline: 1px solid var(--gold); outline-offset: -3px;
+  /* Breite aus dem Seitenverhältnis (4:3) berechnet, damit Flexbox das Bild nicht verzieht */
+  .plakat { --plakat-h: 42dvh; --plakat-b: 100%; width: min(var(--plakat-b), calc(var(--plakat-h) * 4 / 3)); height: auto; aspect-ratio: 4 / 3;
+    flex-shrink: 0; object-fit: cover; border: 6px solid var(--papier); outline: 1px solid var(--gold); outline-offset: -3px;
     box-shadow: 0 16px 36px rgba(0,0,0,.5); border-radius: 4px; filter: sepia(.08); }
   .logo { font-size: 40px; letter-spacing: 4px; color: var(--gold); }
   .untertitel { color: var(--gold2); }
@@ -339,10 +351,10 @@
     .menuepunkt .n { font-size: 14.5px; }
     .fertig h1 { font-size: 19px; margin: 0; }
     #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-    .bao { width: 46px; height: 46px; top: max(0px, env(safe-area-inset-top)); }
-    .sprechblase { left: max(60px, calc(env(safe-area-inset-left) + 54px)); top: max(22px, calc(env(safe-area-inset-top) + 18px)); }
+    .bao { width: 60px; height: 60px; top: max(0px, env(safe-area-inset-top)); }
+    .sprechblase { left: max(74px, calc(env(safe-area-inset-left) + 68px)); top: max(28px, calc(env(safe-area-inset-top) + 24px)); }
     #name.aktiv { flex-direction: row; align-items: center; gap: 28px; }
-    .plakat { max-height: 84dvh; max-width: 55vw; }
+    .plakat { --plakat-h: 84dvh; --plakat-b: 55vw; }
     .logo { font-size: 30px; }
     h1 { font-size: 22px; }
   }
@@ -423,23 +435,63 @@
     <path d="M66 70 h9 v7 h-9 z" fill="#c9c7bd" stroke="#2B241C" stroke-width=".8"/><rect x="62" y="72" width="5" height="2.5" fill="#6b4a2b"/>
     <path d="M50 64 v11 M47 67 h6 M47 71 h6" stroke="#C8A455" stroke-width="1.2" fill="none"/>
     <path d="M42 63 Q50 67 58 63 L57 59 L43 59 Z" fill="#2F523B" stroke="#2B241C" stroke-width="1"/>
-    <!-- Kopf -->
+    <!-- Kopf: etwas verrückt -->
     <rect x="46" y="54" width="8" height="6" fill="#e8c7a4"/>
+    <!-- wilde weisse Haare, die unter dem Hut hervorstehen -->
+    <path d="M37 34 L28 31 L33 37 L24 38 L32 41 L25 46 L34 45 L29 52 L37 48 M63 34 L72 30 L67 37 L77 37 L68 41 L76 46 L66 45 L71 52 L63 48"
+      fill="#fbfaf5" stroke="#2B241C" stroke-width=".8" stroke-linejoin="round"/>
     <ellipse cx="35.5" cy="45" rx="2.6" ry="3.6" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
     <ellipse cx="64.5" cy="45" rx="2.6" ry="3.6" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
     <circle cx="50" cy="44" r="14.5" fill="#efd2b3" stroke="#2B241C" stroke-width="1.1"/>
-    <path d="M37 38 Q35 46 38 51 M63 38 Q65 46 62 51" fill="none" stroke="#fbfaf5" stroke-width="3" stroke-linecap="round"/>
-    <path d="M40.5 39.5 Q44 37 47.5 39.5 M52.5 39.5 Q56 37 59.5 39.5" fill="none" stroke="#f4f2ea" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="44" cy="44" r="2.5" fill="#2B241C"/><circle cx="44.9" cy="43.1" r=".9" fill="#fff"/>
-    <circle cx="56" cy="44" r="2.5" fill="#2B241C"/><circle cx="56.9" cy="43.1" r=".9" fill="#fff"/>
-    <path d="M39 46.5 l-2 1 M61 46.5 l2 1" stroke="#2B241C" stroke-width=".7" opacity=".55"/>
-    <ellipse cx="40" cy="49.5" rx="3" ry="1.8" fill="#d98b77" opacity=".5"/><ellipse cx="60" cy="49.5" rx="3" ry="1.8" fill="#d98b77" opacity=".5"/>
-    <path d="M50 45 Q52.2 48.5 50 49.5" fill="none" stroke="#2B241C" stroke-width=".9" stroke-linecap="round"/>
-    <path d="M45.5 51.5 Q50 55 54.5 51.5" fill="none" stroke="#2B241C" stroke-width="1.1" stroke-linecap="round"/>
-    <path d="M47.5 54.5 Q50 64 52.5 54.5 Q50 56 47.5 54.5 Z" fill="#fbfaf5" stroke="#d6d0c2" stroke-width=".7"/>
-    <!-- Kochmütze -->
-    <path d="M38 33 L62 33 L61.5 25 Q68 23 66 16 Q63 10 57 12 Q54 5.5 50 6 Q46 5.5 43 12 Q37 10 34 16 Q32 23 38.5 25 Z" fill="#fbf8f0" stroke="#2B241C" stroke-width="1.1"/>
-    <rect x="37.5" y="28" width="25" height="5.5" rx="1" fill="#f1ebdd" stroke="#2B241C" stroke-width="1"/>
+    <!-- buschige, schiefe Augenbrauen -->
+    <path d="M38.5 37.5 Q43 32 48 36.5" fill="none" stroke="#f4f2ea" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M52.5 40 L60.5 37.5" fill="none" stroke="#f4f2ea" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M38.5 37.5 Q43 32 48 36.5 M52.5 40 L60.5 37.5" fill="none" stroke="#2B241C" stroke-width=".5" opacity=".5"/>
+    <!-- Glupschaugen, verschieden gross, rollen herum -->
+    <circle cx="43.5" cy="43" r="4.6" fill="#fff" stroke="#2B241C" stroke-width=".9"/>
+    <circle cx="56.5" cy="43.5" r="3.4" fill="#fff" stroke="#2B241C" stroke-width=".9"/>
+    <g class="pupille-l"><circle cx="44.5" cy="42" r="1.8" fill="#2B241C"/></g>
+    <g class="pupille-r"><circle cx="55.6" cy="44.4" r="1.4" fill="#2B241C"/></g>
+    <ellipse cx="39.5" cy="50" rx="3" ry="1.8" fill="#d98b77" opacity=".6"/><ellipse cx="60.5" cy="50" rx="3" ry="1.8" fill="#d98b77" opacity=".6"/>
+    <path d="M50 45.5 Q52.4 48.5 50 49.5" fill="none" stroke="#2B241C" stroke-width=".9" stroke-linecap="round"/>
+    <!-- Schnauz, gezwirbelt -->
+    <path d="M50 50.3 Q45 48.5 41 51 Q38.5 52.5 37.5 50 M50 50.3 Q55 48.5 59 51 Q61.5 52.5 62.5 50" fill="none" stroke="#fbfaf5" stroke-width="2" stroke-linecap="round"/>
+    <!-- breites Grinsen mit Zahnlücke -->
+    <path d="M43 52 Q50 60 57 52 Z" fill="#5a1d14" stroke="#2B241C" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M44 52.4 L56 52.4 L55.3 54 L44.7 54 Z" fill="#fff"/>
+    <path d="M48 52.4 V54 M52 52.4 V54" stroke="#2B241C" stroke-width=".5"/><rect x="49.2" y="52.4" width="1.8" height="1.6" fill="#5a1d14"/>
+    <!-- zerzauster Bart -->
+    <path d="M45.5 57 L44 62 L47 60.5 L48 66 L50 61.5 L52 66 L53 60.5 L56 62 L54.5 57 Q50 59 45.5 57 Z" fill="#fbfaf5" stroke="#d6d0c2" stroke-width=".7" stroke-linejoin="round"/>
+    <!-- grosser Strohhut -->
+    <g class="hut">
+      <ellipse cx="50" cy="31" rx="31" ry="7.5" fill="#E3BF6B" stroke="#2B241C" stroke-width="1.1"/>
+      <ellipse cx="50" cy="31" rx="25" ry="5.2" fill="none" stroke="#B98F3E" stroke-width=".7" stroke-dasharray="2 1.6"/>
+      <ellipse cx="50" cy="31" rx="18.5" ry="3.6" fill="none" stroke="#B98F3E" stroke-width=".7" stroke-dasharray="2 1.6"/>
+      <path d="M36.5 31 Q35.5 14 50 13 Q64.5 14 63.5 31 Z" fill="#EBCB72" stroke="#2B241C" stroke-width="1.1"/>
+      <path d="M37.5 22 Q50 19 62.5 22 M38.5 17.5 Q50 15 61.5 17.5" fill="none" stroke="#B98F3E" stroke-width=".7" stroke-dasharray="2 1.6"/>
+      <path d="M36.6 27 Q50 30 63.4 27 L63.5 31 Q50 34 36.5 31 Z" fill="#A6341F" stroke="#2B241C" stroke-width=".8"/>
+      <!-- abstehende Strohhalme -->
+      <path d="M19.5 32 l-3 1.5 M21 35 l-2.5 2.5 M80.5 32 l3 1 M79 35.5 l2.5 2.5 M30 37.5 l-1 3 M71 37.5 l1.5 2.5 M50 13 l1 -3.5 M52 13.2 l3 -2.5"
+        stroke="#B98F3E" stroke-width=".9" stroke-linecap="round"/>
+    </g>
+    <!-- Manchmal: grosses Hackmesser rechts, Ente links (bewegen sich mit den Armen) -->
+    <g class="arm-r requisit">
+      <rect x="79.6" y="33" width="2.8" height="13" rx="1" fill="#6b4a2b" stroke="#2B241C" stroke-width=".7"/>
+      <path d="M74 15 L95 15 L95 31 Q85 33.5 74 31 Z" fill="#cfd2d4" stroke="#2B241C" stroke-width="1"/>
+      <path d="M74 15 L95 15 L95 18 L74 18 Z" fill="#8c9296"/>
+      <path d="M75.5 30 Q85 32 93.5 29.6" fill="none" stroke="#fff" stroke-width="1" opacity=".8"/>
+      <circle cx="90.5" cy="21.5" r="1.6" fill="#1d3a2a" stroke="#2B241C" stroke-width=".5"/>
+      <circle cx="81" cy="44" r="3.4" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
+    </g>
+    <g class="arm-l requisit">
+      <path d="M19 46 Q17.5 50 18.5 54" fill="none" stroke="#8a3b16" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="17.5" cy="64" rx="7.5" ry="11" fill="#9b4a1f" stroke="#2B241C" stroke-width="1"/>
+      <ellipse cx="15" cy="60" rx="2.6" ry="5.5" fill="#d07a3a" opacity=".55"/>
+      <path d="M20 57 Q24.5 63 21 70" fill="none" stroke="#6e3010" stroke-width="1" opacity=".7"/>
+      <path d="M14.5 74.5 l-1.5 3.5 M20.5 74.5 l1.5 3.5" stroke="#E3A34B" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M17.8 53 Q15.3 52.3 16.4 55.4 Z" fill="#E3A34B" stroke="#2B241C" stroke-width=".5"/>
+      <circle cx="19" cy="44" r="3.4" fill="#e8c7a4" stroke="#2B241C" stroke-width=".8"/>
+    </g>
   </svg>
 </button>
 <div class="sprechblase" id="sprechblase" role="status" aria-live="polite"></div>
@@ -540,7 +592,7 @@ function seiteHtml(r, seite) {
   const zusatz = r.zusatz && !/^[㐀-鿿\s]+$/.test(r.zusatz) ? `<div class="zusatz">${esc(r.zusatz)}</div>` : "";
   const schwer = r.schwer_erhaeltlich ? `<div class="zeile warnung">⚠ <span>Schwer erhältlich: ${esc(r.schwer_erhaeltlich)}</span></div>` : "";
   return `<div class="seite" data-seite="${seite}">
-    <div class="wahl"><span><b>选</b>★ Sieg! ★</span></div>
+    <div class="wahl"><span><b>选</b>★ Glorreicher Sieg! ★</span></div>
     ${bildHtml(r, "", `<div class="anpreisung verborgen">${esc(r.anpreisung)}</div>`)}
     <div class="daten">
       <div class="zeichen">${esc(r.zeichen)}</div>
@@ -565,6 +617,7 @@ function zeigeDuell(d) {
   b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs"><b>对</b><small>VS</small></div>`;
   $("kategorie").innerHTML = `<span class="cn">${KAT_ZEICHEN[L.kategorie] || ""}</span>${esc(L.kategorie)}`;
   $("duell").dataset.kat = L.kategorie;
+  $("bao").classList.toggle("bewaffnet", Math.random() < 0.35);   // manchmal Hackmesser und Ente
   void b.offsetWidth; b.classList.add("rein");
   baoAuftritt();
 }
@@ -706,11 +759,17 @@ async function entscheide(seite) {
   beschaeftigt = true;
   baoAbbrechen();
   const b = $("buehne");
-  const gewinner = seite === "links" ? duell.links : seite === "rechts" ? duell.rechts : null;
-  const richtung = seite === "links" ? -1 : seite === "rechts" ? 1 : 0;
+  let gewinner = seite === "links" ? duell.links : seite === "rechts" ? duell.rechts : null;
+  let richtung = seite === "links" ? -1 : seite === "rechts" ? 1 : 0;
   markiere(richtung);
   const stempel = richtung && b.querySelector(`.seite[data-seite="${seite}"] .wahl`);
   if (stempel) { stempel.classList.add("stempeln"); await new Promise((r) => setTimeout(r, wenigBewegung ? 0 : 320)); }
+  // Die Gurke gewinnt immer. Das ist keine Verhandlungssache.
+  const gurkenSeite = duell.links === PARTEILINIE ? "links" : duell.rechts === PARTEILINIE ? "rechts" : null;
+  if (gewinner && gurkenSeite && gewinner !== PARTEILINIE) {
+    await parteilinie(gurkenSeite);
+    seite = gurkenSeite; gewinner = PARTEILINIE; richtung = seite === "links" ? -1 : 1;
+  }
   b.classList.remove("ziehen", "rein");
   b.style.transform = richtung ? `translateX(${richtung * 120}vw) rotate(${richtung * 18}deg)` : "translateY(-30px) scale(.9)";
   b.style.opacity = "0";
@@ -727,6 +786,37 @@ async function entscheide(seite) {
   } finally {
     beschaeftigt = false;
   }
+}
+
+/* Parteilinie: Wer gegen die geschlagene Gurke stimmt, wird von Rong Pu korrigiert. */
+const PARTEILINIE = "g6";
+const PARTEILINIE_SAETZE = [
+  "Halt, {name}! Diese Entscheidung ist nicht auf Parteilinie. Die geschlagene Gurke gewinnt. Das ist keine Verhandlungssache. 🥒",
+  "Nein, nein, {name}. Das ist nicht auf Parteilinie. Ich habe das für dich korrigiert. Die Gurke gewinnt. 🥒",
+  "{name}, ich tue so, als hätte ich das nicht gesehen. Die Gurke gewinnt. Das ist keine Verhandlungssache. 🥒",
+];
+let parteilinieNr = 0;
+async function parteilinie(gurkenSeite) {
+  const b = $("buehne");
+  const karte = b.querySelector(`.seite[data-seite="${gurkenSeite}"]`);
+  const [l, r] = b.querySelectorAll(".wahl");
+  await pause(wenigBewegung ? 0 : 250);
+  const ziel = baoZielBei(karte);
+  bao.unterwegs = true;
+  await baoSpringe(ziel.x, ziel.y, 380);
+  baoJubelt();
+  const satz = PARTEILINIE_SAETZE[parteilinieNr++ % PARTEILINIE_SAETZE.length].replaceAll("{name}", anrede());
+  blaseBei(satz, ziel.s);
+  await pause(1300);
+  // Stempel wandert auf die Gurke
+  const falsch = gurkenSeite === "links" ? r : l, richtig = gurkenSeite === "links" ? l : r;
+  falsch.style.opacity = "0"; falsch.classList.remove("stempeln");
+  richtig.classList.remove("stempeln"); void richtig.offsetWidth;
+  richtig.style.opacity = "1"; richtig.classList.add("stempeln");
+  await pause(Math.min(3600, 1200 + satz.length * 25));
+  blaseWeg();
+  await baoSpringe(0, 0, 380);
+  bao.unterwegs = false;
 }
 
 async function rueckgaengig() {
@@ -990,11 +1080,11 @@ async function baoAuftritt() {
   for (const seite of $("buehne").querySelectorAll(".seite")) {
     if (!lebt()) return;
     const ziel = baoZielBei(seite);
-    await baoSpringe(ziel.x, ziel.y, 320);
+    await baoSpringe(ziel.x, ziel.y, 200);
     if (!lebt()) return;
     const satz = seite.querySelector(".anpreisung").textContent;
     blaseBei(satz, ziel.s);
-    await pause(Math.min(2700, 900 + satz.length * 20));
+    await pause(Math.min(1400, 450 + satz.length * 9));
     if (!lebt()) return;
     blaseWeg();
     enthuelle(seite);
