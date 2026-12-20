@@ -36,7 +36,7 @@ Die Rezepte stammen aus Fuchsia Dunlops Hunan-Kochbuch und «The Food of Taiwan�
 
 ## Die App: Rezept-Duelle
 
-Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer zum linken Rezept wischt (oder «◀ Links» tippt), wählt das linke, nach rechts das rechte. «Weiss nicht» überspringt ein Duell, «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
+Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer zum linken Rezept wischt (oder «◀ Links» tippt), wählt das linke, nach rechts das rechte. «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
 
 Es gibt 145 mögliche Duelle (Fleisch 105, Gemüse 28, Fisch 6, Tofu 6). Niemand muss alle machen: Rezepte, die jemand seltener gesehen hat, kommen zuerst.
 

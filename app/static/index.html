@@ -129,6 +129,30 @@
 
   .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   .meldung.an { opacity: 1; }
+  /* Bao, das Dampfbrötchen */
+  #duell, #rangliste { padding-bottom: max(78px, env(safe-area-inset-bottom)); }
+  .bao { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 9;
+    width: 64px; height: 64px; padding: 0; }
+  .bao svg { width: 100%; height: 100%; overflow: visible; animation: tanzen 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .bao .arm-l { transform-origin: 20px 66px; animation: winken-l .7s ease-in-out infinite alternate; }
+  .bao .arm-r { transform-origin: 80px 66px; animation: winken-r .7s ease-in-out infinite alternate; }
+  .bao .fuss-l { animation: tippen .7s ease-in-out infinite alternate; }
+  .bao .fuss-r { animation: tippen .7s ease-in-out infinite alternate-reverse; }
+  .bao.jubel svg { animation: jubel .8s ease-out; }
+  @keyframes tanzen { 0%, 100% { transform: translateY(0) rotate(-6deg); } 25% { transform: translateY(-5px) rotate(0); }
+    50% { transform: translateY(0) rotate(6deg); } 75% { transform: translateY(-5px) rotate(0); } }
+  @keyframes winken-l { from { transform: rotate(10deg); } to { transform: rotate(-35deg); } }
+  @keyframes winken-r { from { transform: rotate(-10deg); } to { transform: rotate(35deg); } }
+  @keyframes tippen { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+  @keyframes jubel { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-22px) rotate(-180deg) scale(1.1); }
+    70% { transform: translateY(-4px) rotate(-360deg); } 100% { transform: translateY(0) rotate(-360deg); } }
+  .sprechblase { position: fixed; left: max(76px, calc(env(safe-area-inset-left) + 68px)); bottom: max(46px, calc(env(safe-area-inset-bottom) + 40px)); z-index: 9;
+    max-width: min(280px, calc(100vw - 96px)); background: var(--papier); color: var(--tinte); border-radius: 16px 16px 16px 4px;
+    padding: 10px 14px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 100%; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .sprechblase.an { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+
+
   /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
   @media (orientation: landscape) and (max-height: 540px) {
     .ansicht { max-width: 1000px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
@@ -151,6 +175,10 @@
     .meta { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
     .rezeptknopf { margin-top: 2px; padding: 6px 10px; }
     .vs { width: 40px; height: 40px; font-size: 13px; }
+    #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+    .aktionen .mitte { min-height: 46px; align-items: center; }
+    .bao { width: 50px; height: 50px; bottom: max(2px, env(safe-area-inset-bottom)); }
+    .sprechblase { left: max(64px, calc(env(safe-area-inset-left) + 58px)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 30px)); }
   }
 
   /* Hochformat auf Touch-Geräten: zum Drehen auffordern */
@@ -201,7 +229,6 @@
   <div class="aktionen" id="aktionen">
     <button class="knopf gross" id="wahlLinks">◀ Links</button>
     <div class="mitte">
-      <button class="kleinknopf" id="ueberspringen">Weiss nicht</button>
       <button class="kleinknopf" id="zurueck">↶ Zurück</button>
     </div>
     <button class="knopf gross" id="wahlRechts">Rechts ▶</button>
@@ -226,6 +253,24 @@
   <div id="blattInhalt"></div>
 </article>
 <div class="meldung" id="meldung"></div>
+<button class="bao" id="bao" aria-label="Bao, tipp für einen Tipp">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.25)"/>
+    <ellipse class="fuss-l" cx="38" cy="89" rx="7" ry="4" fill="#e3cfa8"/>
+    <ellipse class="fuss-r" cx="62" cy="89" rx="7" ry="4" fill="#e3cfa8"/>
+    <path class="arm-l" d="M20 66 Q8 62 8 50" fill="none" stroke="#e3cfa8" stroke-width="5" stroke-linecap="round"/>
+    <path class="arm-r" d="M80 66 Q92 62 92 50" fill="none" stroke="#e3cfa8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M16 70 Q12 42 50 24 Q88 42 84 70 Q80 89 50 89 Q20 89 16 70 Z" fill="#fff8ec" stroke="#e3cfa8" stroke-width="2"/>
+    <path d="M50 25 Q42 36 35 44 M50 25 Q50 37 50 46 M50 25 Q58 36 65 44" fill="none" stroke="#e3cfa8" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="50" cy="23" r="3" fill="#e3cfa8"/>
+    <ellipse cx="33" cy="70" rx="6" ry="3.5" fill="#f29b8f" opacity=".7"/>
+    <ellipse cx="67" cy="70" rx="6" ry="3.5" fill="#f29b8f" opacity=".7"/>
+    <circle cx="40" cy="62" r="4" fill="#2b1a14"/><circle cx="41.3" cy="60.6" r="1.3" fill="#fff"/>
+    <circle cx="60" cy="62" r="4" fill="#2b1a14"/><circle cx="61.3" cy="60.6" r="1.3" fill="#fff"/>
+    <path d="M44 70 Q50 77 56 70" fill="#b3261e" stroke="#2b1a14" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</button>
+<div class="sprechblase" id="sprechblase" role="status" aria-live="polite"></div>
 <div class="drehen" id="drehen">
   <div class="handy">📱</div>
   <h1>Bitte Handy drehen</h1>
@@ -256,6 +301,7 @@ function meldung(text) {
 function zeige(id) {
   document.querySelectorAll(".ansicht").forEach((el) => el.classList.toggle("aktiv", el.id === id));
   window.scrollTo(0, 0);
+  baoBegruesst(id);
 }
 
 /* ---------- Name ---------- */
@@ -321,7 +367,9 @@ function zeigeDuell(d) {
   void b.offsetWidth; b.classList.add("rein");
 }
 
+let erledigtBisher = 0;
 function zaehler(erledigt, total) {
+  erledigtBisher = erledigt;
   $("zaehler").textContent = `${erledigt} von ${total} Duellen`;
   $("balken").style.width = `${Math.min(100, (100 * erledigt) / total)}%`;
 }
@@ -336,6 +384,7 @@ async function ladeDuell() {
   zaehler(r.erledigt, r.total);
   fertigZustand(!r.duell);
   if (r.duell) zeigeDuell(r.duell);
+  else { baoJubelt(); baoSagt("Alle Duelle entschieden! 🎉 Schau in der Rangliste, was gewinnt.", 9000); }
 }
 
 async function starteDuelle() {
@@ -357,6 +406,10 @@ async function entscheide(seite) {
   try {
     await Promise.all([api("/api/stimme", { person, links: duell.links, rechts: duell.rechts, gewinner }), new Promise((r) => setTimeout(r, 220))]);
     await ladeDuell();
+    if (duell) {
+      baoJubelt();
+      if (erledigtBisher > 0 && erledigtBisher % 10 === 0) baoSagt(BAO_LOB[(erledigtBisher / 10 - 1) % BAO_LOB.length].replace("{n}", erledigtBisher));
+    }
   } catch (e) {
     meldung(e.message);
     zeigeDuell(duell);
@@ -431,7 +484,6 @@ function markiere(dx) {
 
 $("wahlLinks").addEventListener("click", () => entscheide("links"));
 $("wahlRechts").addEventListener("click", () => entscheide("rechts"));
-$("ueberspringen").addEventListener("click", () => entscheide(null));
 $("zurueck").addEventListener("click", rueckgaengig);
 document.addEventListener("keydown", (e) => {
   if (!$("duell").classList.contains("aktiv") || $("blatt").classList.contains("offen")) {
@@ -440,7 +492,6 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "ArrowLeft") entscheide("links");
   else if (e.key === "ArrowRight") entscheide("rechts");
-  else if (e.key === "ArrowDown") entscheide(null);
   else if (e.key === "Backspace") rueckgaengig();
 });
 
@@ -499,6 +550,63 @@ $("fertigRangliste").addEventListener("click", zeigeRangliste);
 $("zumDuell").addEventListener("click", starteDuelle);
 $("filterAlle").addEventListener("click", () => { nurIch = false; $("filterAlle").classList.add("an"); $("filterIch").classList.remove("an"); zeigeRangliste(); });
 $("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").classList.add("an"); $("filterAlle").classList.remove("an"); zeigeRangliste(); });
+
+/* ---------- Bao, das Dampfbrötchen ---------- */
+const BAO_TIPPS = {
+  name: [
+    "Hallo, ich bin Bao! Tipp auf deinen Namen, dann geht's los.",
+    "Wir suchen zusammen das Silvestermenü aus. Du entscheidest immer zwischen zwei Rezepten.",
+  ],
+  duell: [
+    "Zwei Rezepte, ein Duell! Wisch zu dem, das du lieber kochen würdest.",
+    "Du kannst auch auf «◀ Links» oder «Rechts ▶» tippen.",
+    "«Rezept ansehen» zeigt dir Zutaten und Zubereitung.",
+    "🌶 zeigt die Schärfe von 1 bis 4. ⏱ ist die Zeit am Herd, plus Wartezeit.",
+    "⚠ heisst: Diese Zutat ist in der Schweiz schwer zu bekommen.",
+    "Verwischt? «↶ Zurück» nimmt deine letzte Wahl zurück.",
+    "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
+    "Du musst nicht alle Duelle machen. Jedes einzelne hilft!",
+    "Oben rechts in der «Rangliste» siehst du, was gerade vorne liegt.",
+  ],
+  rangliste: [
+    "Hier siehst du, wer gewinnt. «3 / 5» heisst: 3 von 5 Duellen gewonnen.",
+    "Mit «Nur ich» siehst du nur deine eigenen Entscheidungen.",
+    "Tipp auf ein Rezept, um es ganz zu lesen.",
+  ],
+};
+const BAO_LOB = [
+  "Schon {n} Duelle! Weiter so! 🥟",
+  "{n} Entscheidungen, stark! Das Menü nimmt Form an.",
+  "{n}! Du bist ja ein richtiger Wok-Profi.",
+  "Wow, {n} Duelle. Das gibt ein feines Silvester!",
+];
+const bao = { ansicht: "name", index: {}, timer: null, gesehen: new Set() };
+
+function baoSagt(text, dauer = 6500) {
+  const b = $("sprechblase");
+  b.textContent = text;
+  b.classList.add("an");
+  clearTimeout(bao.timer);
+  bao.timer = setTimeout(() => b.classList.remove("an"), dauer);
+}
+function baoJubelt() {
+  const el = $("bao");
+  el.classList.remove("jubel"); void el.offsetWidth; el.classList.add("jubel");
+}
+function baoNaechsterTipp() {
+  const tipps = BAO_TIPPS[bao.ansicht] || BAO_TIPPS.duell;
+  const i = bao.index[bao.ansicht] || 0;
+  bao.index[bao.ansicht] = (i + 1) % tipps.length;
+  baoSagt(tipps[i]);
+}
+function baoBegruesst(ansicht) {
+  bao.ansicht = ansicht;
+  if (bao.gesehen.has(ansicht)) return;   // pro Besuch nur einmal von selbst
+  bao.gesehen.add(ansicht);
+  setTimeout(baoNaechsterTipp, 500);
+}
+$("bao").addEventListener("click", () => { baoJubelt(); baoNaechsterTipp(); });
+$("sprechblase").addEventListener("click", () => $("sprechblase").classList.remove("an"));
 
 /* ---------- Start ---------- */
 (async function start() {
