@@ -185,6 +185,29 @@
     50% { transform: translateY(0) rotate(6deg); } 75% { transform: translateY(-5px) rotate(0); } }
   @keyframes winken-l { from { transform: rotate(10deg); } to { transform: rotate(-35deg); } }
   @keyframes winken-r { from { transform: rotate(-10deg); } to { transform: rotate(35deg); } }
+  /* Parteilinie: roter Blitz, Beben, wütender Rong Pu */
+  .parteilinie-blitz { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: grid; place-items: center; opacity: 0;
+    background: radial-gradient(circle, rgba(166,52,31,.45) 20%, rgba(110,15,5,.9)); }
+  .parteilinie-blitz.an { animation: blitz 2.6s ease-out forwards; }
+  .parteilinie-blitz div { display: flex; flex-direction: column; align-items: center; transform: rotate(-8deg); }
+  .parteilinie-blitz b { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: min(24vw, 42vh, 220px); line-height: 1;
+    color: #fbf5e6; text-shadow: 0 0 24px #A6341F, 0 6px 0 #5a1d14; }
+  .parteilinie-blitz span { font-weight: 900; font-size: min(6vw, 9vh, 46px); color: #fbf5e6; letter-spacing: 1px; text-transform: uppercase;
+    background: #A6341F; border: 3px double #fbf5e6; padding: 2px 14px; margin-top: 6px; }
+  .parteilinie-blitz.an div { animation: blitz-stempel .5s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes blitz { 0% { opacity: 0; } 6% { opacity: 1; } 12% { opacity: .7; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes blitz-stempel { from { transform: rotate(-25deg) scale(3.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
+  body.beben #duell { animation: beben .6s linear; }
+  @keyframes beben { 0%, 100% { transform: none; } 10% { transform: translate(-10px, 4px) rotate(-1deg); } 25% { transform: translate(9px, -5px) rotate(1deg); }
+    40% { transform: translate(-8px, 3px); } 55% { transform: translate(7px, -3px) rotate(.5deg); } 70% { transform: translate(-4px, 2px); } 85% { transform: translate(3px, -1px); } }
+  .bao.wuetend svg { animation: wueten .3s ease-in-out infinite alternate; }
+  @keyframes wueten { from { transform: scale(1.55) rotate(-9deg); } to { transform: scale(1.7) rotate(9deg) translateY(-3px); } }
+  .sprechblase.empoert { border: 3px solid var(--rot) !important; font-size: 1.15em; font-weight: 800 !important; color: var(--rot); }
+  @media (prefers-reduced-motion: reduce) { body.beben #duell, .bao.wuetend svg { animation: none; } }
+  /* Hand für Rong Pus Wisch-Vorführung */
+  .wischhand { position: fixed; z-index: 10; font-size: 46px; line-height: 1; margin: -23px 0 0 -23px; pointer-events: none; opacity: 0;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+  .wischhand.an { opacity: 1; }
   .bao .requisit { display: none; }
   .bao.bewaffnet .requisit { display: inline; }
   /* verrückt rollende Glupschaugen und wackelnder Hut */
@@ -420,6 +443,7 @@
   <div id="blattInhalt"></div>
 </article>
 <div class="meldung" id="meldung"></div>
+<div class="parteilinie-blitz" id="blitz" aria-hidden="true"><div><b>不行!</b><span>Nicht auf Parteilinie!</span></div></div>
 <button class="bao" id="bao" aria-label="Rong Pu, der alte Meister: tippen für einen Tipp">
   <svg viewBox="0 0 100 100" aria-hidden="true">
     <ellipse cx="50" cy="97" rx="24" ry="3" fill="rgba(0,0,0,.28)"/>
@@ -507,6 +531,8 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SPEICHER = "moenitindle-name-v2";   // neuer Schlüssel: alle geben ihren Namen neu ein
 
+// Mit ?neu in der Adresse vergisst die App den gespeicherten Namen (z. B. localhost:8080/?neu)
+if (new URLSearchParams(location.search).has("neu")) { localStorage.removeItem(SPEICHER); history.replaceState(null, "", location.pathname); }
 let REZEPT = {}, START = null, person = localStorage.getItem(SPEICHER) || "";
 let duell = null, beschaeftigt = false, nurIch = false;
 
@@ -791,30 +817,83 @@ async function entscheide(seite) {
 /* Parteilinie: Wer gegen die geschlagene Gurke stimmt, wird von Rong Pu korrigiert. */
 const PARTEILINIE = "g6";
 const PARTEILINIE_SAETZE = [
-  "Halt, {name}! Diese Entscheidung ist nicht auf Parteilinie. Die geschlagene Gurke gewinnt. Das ist keine Verhandlungssache. 🥒",
-  "Nein, nein, {name}. Das ist nicht auf Parteilinie. Ich habe das für dich korrigiert. Die Gurke gewinnt. 🥒",
-  "{name}, ich tue so, als hätte ich das nicht gesehen. Die Gurke gewinnt. Das ist keine Verhandlungssache. 🥒",
+  "HALT! STOPP! {name}, diese Entscheidung ist NICHT auf Parteilinie! Die geschlagene Gurke gewinnt. Das ist keine Verhandlungssache! 🥒",
+  "{name}!!! Das Zentralkomitee der Küche ist schockiert. Ich korrigiere das. Die Gurke gewinnt. Ende der Diskussion! 🥒",
+  "Nein, nein, NEIN, {name}! Gegen die Gurke wird hier nicht gestimmt. Ich tue so, als hätte ich das nie gesehen. 🥒",
 ];
 let parteilinieNr = 0;
+
+// Kleiner synthetischer Gong (Web Audio, keine Datei nötig)
+function gong(staerke = 1) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = gong.ac || (gong.ac = new AC());
+    if (ac.state === "suspended") ac.resume();
+    const t = ac.currentTime, haupt = ac.createGain();
+    haupt.connect(ac.destination);
+    haupt.gain.setValueAtTime(0.0001, t);
+    haupt.gain.exponentialRampToValueAtTime(0.45 * staerke, t + 0.015);
+    haupt.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+    for (const [f, a] of [[98, 1], [147, 0.55], [211, 0.4], [283, 0.28], [367, 0.15]]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f * 1.03, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 1.2);
+      g.gain.value = a;
+      o.connect(g).connect(haupt);
+      o.start(t); o.stop(t + 2.9);
+    }
+  } catch (e) { /* ohne Ton geht es auch */ }
+}
+
 async function parteilinie(gurkenSeite) {
-  const b = $("buehne");
-  const karte = b.querySelector(`.seite[data-seite="${gurkenSeite}"]`);
+  const b = $("buehne"), el = $("bao"), blitz = $("blitz"), blase = $("sprechblase");
   const [l, r] = b.querySelectorAll(".wahl");
-  await pause(wenigBewegung ? 0 : 250);
-  const ziel = baoZielBei(karte);
-  bao.unterwegs = true;
-  await baoSpringe(ziel.x, ziel.y, 380);
-  baoJubelt();
-  const satz = PARTEILINIE_SAETZE[parteilinieNr++ % PARTEILINIE_SAETZE.length].replaceAll("{name}", anrede());
-  blaseBei(satz, ziel.s);
-  await pause(1300);
-  // Stempel wandert auf die Gurke
   const falsch = gurkenSeite === "links" ? r : l, richtig = gurkenSeite === "links" ? l : r;
-  falsch.style.opacity = "0"; falsch.classList.remove("stempeln");
-  richtig.classList.remove("stempeln"); void richtig.offsetWidth;
-  richtig.style.opacity = "1"; richtig.classList.add("stempeln");
-  await pause(Math.min(3600, 1200 + satz.length * 25));
+  const warBewaffnet = el.classList.contains("bewaffnet");
+  bao.unterwegs = true;
+
+  // 1. Gong, Beben, roter Blitz – und die weggewischte Karte wird zurückgeholt
+  gong(1);
+  b.classList.remove("ziehen");
+  b.style.transform = "";
+  document.body.classList.remove("beben"); void document.body.offsetWidth; document.body.classList.add("beben");
+  blitz.classList.remove("an"); void blitz.offsetWidth; blitz.classList.add("an");
+  el.classList.add("bewaffnet", "wuetend");
+  await pause(wenigBewegung ? 300 : 1500);
+
+  // 2. Rong Pu stürmt mit Hackmesser und Ente auf die Gurke
+  const karte = b.querySelector(`.seite[data-seite="${gurkenSeite}"]`);
+  const ziel = baoZielBei(karte);
+  await baoSpringe(ziel.x, ziel.y, 300);
+  const satz = PARTEILINIE_SAETZE[parteilinieNr++ % PARTEILINIE_SAETZE.length].replaceAll("{name}", anrede());
+  blase.classList.add("empoert");
+  blaseBei(satz, ziel.s);
+  await pause(1400);
+
+  // 3. Der falsche Stempel fällt ab, der richtige knallt auf die Gurke
+  if (falsch) {
+    falsch.classList.remove("stempeln");
+    await falsch.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(140px) rotate(55deg)", opacity: 0 }],
+      { duration: wenigBewegung ? 0 : 500, easing: "ease-in" }).finished.catch(() => {});
+    falsch.style.opacity = "0";
+  }
+  if (richtig) {
+    gong(0.6);
+    richtig.style.opacity = "1";
+    richtig.animate([{ transform: "scale(3)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }],
+      { duration: wenigBewegung ? 0 : 350, easing: "cubic-bezier(.3,1.6,.5,1)" });
+    document.body.classList.remove("beben"); void document.body.offsetWidth; document.body.classList.add("beben");
+  }
+  await pause(Math.min(3800, 1300 + satz.length * 22));
+
+  // 4. Zurück auf den Posten
   blaseWeg();
+  blase.classList.remove("empoert");
+  el.classList.remove("wuetend");
+  el.classList.toggle("bewaffnet", warBewaffnet);
+  document.body.classList.remove("beben");
   await baoSpringe(0, 0, 380);
   bao.unterwegs = false;
 }
@@ -1100,7 +1179,7 @@ async function baoAuftritt() {
   if (!erledigtBisher && !bao.erklaert) {
     bao.erklaert = true;
     bao.index.duell = 2;
-    baoSagt("Und jetzt du, {name}! Wisch die Karte zum Rezept, das du lieber kochen würdest: nach links fürs linke, nach rechts fürs rechte.", 9000);
+    await baoZeigtWischen(lebt);
   } else if (bao.ansage) {
     baoJubelt();
     baoSagt(bao.ansage, 8000);
@@ -1109,6 +1188,58 @@ async function baoAuftritt() {
   }
   bao.nachher = null;
   bao.ansage = null;
+}
+
+/* Beim ersten Duell zeigt Rong Pu vor, wie man wischt (es wird nichts gezählt). */
+async function baoZeigtWischen(lebt) {
+  const b = $("buehne");
+  const hand = document.createElement("div");
+  hand.className = "wischhand"; hand.textContent = "👆"; hand.setAttribute("aria-hidden", "true");
+  document.body.append(hand);
+  const aufraeumen = () => { hand.remove(); b.style.transition = ""; bao.demoAufraeumen = null; };
+  bao.demoAufraeumen = aufraeumen;   // wird von baoAbbrechen() aufgerufen, sobald jemand selbst wischt
+  bao.unterwegs = true;
+  const dauer = wenigBewegung ? 0 : 900;
+  try {
+    baoSagt("Jetzt bist du dran, {name}! Aber zuerst zeige ich dir, wie es geht:", 3000);
+    await pause(2600);
+    for (const [richtung, seiteName, text] of [
+      [-1, "links", "Nach LINKS wischen: Du wählst das linke Gericht. 👈"],
+      [1, "rechts", "Nach RECHTS wischen: Du wählst das rechte Gericht. 👉"],
+    ]) {
+      if (!lebt()) return;
+      const seite = b.querySelector(`.seite[data-seite="${seiteName}"]`);
+      const ziel = baoZielBei(seite);
+      await baoSpringe(ziel.x, ziel.y, 300);
+      if (!lebt()) return;
+      const r = b.getBoundingClientRect();
+      Object.assign(hand.style, { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height * 0.62}px`, transition: "opacity .2s", transform: "" });
+      hand.classList.add("an");
+      blaseBei(text, ziel.s);
+      await pause(500);
+      if (!lebt()) return;
+      const weg = richtung * Math.min(150, r.width * 0.2);
+      b.style.transition = `transform ${dauer}ms ease-in-out`;
+      hand.style.transition = `transform ${dauer}ms ease-in-out, opacity .2s`;
+      b.style.transform = `translateX(${weg}px) rotate(${weg / 22}deg)`;
+      hand.style.transform = `translateX(${weg}px) rotate(${richtung * 12}deg)`;
+      await pause(dauer * 0.6);
+      markiere(richtung * 120);   // Stempel erscheint, wie beim echten Wischen
+      await pause(1700);
+      if (!lebt()) return;
+      b.style.transform = ""; hand.style.transform = ""; hand.classList.remove("an");
+      markiere(0);
+      await pause(dauer);
+      blaseWeg();
+    }
+    if (!lebt()) return;
+    await baoSpringe(0, 0, 350);
+    bao.unterwegs = false;
+    baoJubelt();
+    baoSagt("Und jetzt du, {name}! Wisch die Karte zu deinem Favoriten. Loslassen, sobald der Stempel erscheint.", 7000);
+  } finally {
+    if (bao.demoAufraeumen === aufraeumen) aufraeumen();
+  }
 }
 
 /* Fun Facts: Bao lässt zu zufälligen Zeiten etwas fallen */
@@ -1163,6 +1294,7 @@ function zuDaten() {
 }
 
 function baoAbbrechen() {
+  if (bao.demoAufraeumen) bao.demoAufraeumen();
   if (!bao.unterwegs) return;
   auftrittNr++;
   bao.unterwegs = false;
