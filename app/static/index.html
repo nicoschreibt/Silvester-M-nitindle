@@ -29,12 +29,11 @@
   .logo { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 54px; color: var(--gold); line-height: 1; }
   h1 { margin: 0; font-size: 26px; letter-spacing: .3px; }
   .untertitel { color: var(--gold2); opacity: .85; margin: 0 0 8px; }
-  .namen { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .namen button, .knopf {
+  .knopf {
     background: var(--papier); color: var(--tinte); border-radius: 999px; padding: 12px 20px; font-weight: 600;
     box-shadow: 0 2px 0 rgba(0,0,0,.25);
   }
-  .namen button:active, .knopf:active { transform: translateY(1px); }
+  .knopf:active { transform: translateY(1px); }
   form.anderer { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
   form.anderer input { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: var(--papier);
     border-radius: 999px; padding: 11px 16px; font: inherit; width: 12em; }
@@ -73,6 +72,23 @@
   .zeichen { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 30px; color: var(--rot); line-height: 1.15; word-break: break-all; min-height: 1.15em; }
   .titel { font-weight: 800; font-size: 17px; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
   .zusatz { color: var(--grau); font-style: italic; font-size: 13px; margin-top: -6px; }
+  .anpreisung { font-size: 14px; line-height: 1.35; color: var(--rot); font-weight: 600; }
+  .bild { flex: 1 1 0; min-height: 90px; border-radius: 14px; overflow: hidden; container-type: size;
+    background: linear-gradient(135deg, #f8e7bf, #f0c486); display: grid; place-items: center; }
+  .bild img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .bild .emoji { font-size: clamp(22px, 55cqh, 72px); line-height: 1; letter-spacing: -.08em; }
+  .daten { display: flex; flex-direction: column; gap: 10px; }
+  .meta { margin-top: 0; }
+  .seite .anpreisung, .seite .daten { transition: opacity .45s ease, transform .5s cubic-bezier(.2, 1.5, .4, 1); }
+  /* Bildphase: grosses Bild, Satz als Unterschrift darauf, Daten noch versteckt */
+  .buehne.bildphase .daten { display: none; }
+  .buehne.bildphase .bild { flex: 1 1 auto; }
+  .buehne.bildphase .bild .emoji { font-size: clamp(30px, 32cqmin, 110px); }
+  .buehne.bildphase .anpreisung { position: absolute; left: 20px; right: 20px; bottom: 22px; z-index: 1;
+    background: rgba(255, 248, 236, .94); border-radius: 12px; padding: 8px 10px; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .buehne.datenrein .daten { animation: rein .35s ease-out; }
+  .seite .verborgen { opacity: 0; transform: scale(.85); transition-delay: 0s; }
+  .blatt .bild { max-height: 200px; height: 200px; margin: 10px 0; }
   .meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-top: auto; }
   .meta .zeile { display: flex; gap: 6px; align-items: baseline; }
   .chili { letter-spacing: 1px; }
@@ -85,10 +101,8 @@
     background: var(--rot); color: var(--gold2); display: grid; place-items: center; font-weight: 900; font-size: 15px;
     box-shadow: 0 0 0 4px var(--papier); pointer-events: none; z-index: 2;
   }
-  .aktionen { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 10px; }
-  .aktionen .knopf { padding: 14px 10px; }
-  .aktionen .gross { background: var(--gold); color: var(--tinte); font-size: 16px; }
-  .aktionen .mitte { display: flex; flex-direction: column; gap: 6px; }
+  .aktionen { display: flex; justify-content: center; margin-top: 10px; }
+  .aktionen .mitte { display: flex; gap: 6px; }
   .fertig { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
   .fertig .gross { font-size: 64px; }
 
@@ -156,23 +170,20 @@
   /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
   @media (orientation: landscape) and (max-height: 540px) {
     .ansicht { max-width: 1000px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    #duell.aktiv { display: grid; grid-template-columns: 84px 1fr 84px; grid-template-rows: auto auto auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
+    #duell.aktiv { display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
     #duell header { grid-column: 1 / -1; }
     #duell .fortschritt { grid-column: 1 / -1; margin: 2px 0; }
     #duell .kategorie { grid-column: 1 / -1; margin: 0; }
     #duell .hinweis { display: none; }
-    .buehne-rahmen { grid-column: 2; grid-row: 4; min-height: 0; }
+    .buehne-rahmen { grid-column: 1; grid-row: 4; min-height: 0; }
     .fertig { grid-column: 1 / -1; grid-row: 4; }
-    .aktionen { display: contents; }
-    #wahlLinks { grid-column: 1; grid-row: 4; }
-    #wahlRechts { grid-column: 3; grid-row: 4; }
-    #wahlLinks, #wahlRechts { border-radius: 18px; font-size: 15px; padding: 8px 4px; }
-    .aktionen .mitte { grid-column: 1 / -1; grid-row: 5; flex-direction: row; justify-content: center; }
+    .aktionen { grid-column: 1; grid-row: 5; margin-top: 0; }
     .seite { padding: 12px 22px 10px 14px; gap: 6px; overflow-y: auto; }
     .seite + .seite { padding: 12px 14px 10px 30px; }
     .zeichen { font-size: 24px; }
     .titel { font-size: 16px; }
     .meta { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+    .daten { gap: 6px; }
     .rezeptknopf { margin-top: 2px; padding: 6px 10px; }
     .vs { width: 40px; height: 40px; font-size: 13px; }
     #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
@@ -198,10 +209,9 @@
   <div class="logo">除夕</div>
   <h1>Silvester-Mönitindle</h1>
   <p class="untertitel">Immer zwei Rezepte im Duell. Wisch zu dem, das du lieber kochen willst.</p>
-  <p>Wer bist du?</p>
-  <div class="namen" id="namen"></div>
+  <p>Wie heisst du?</p>
   <form class="anderer" id="andererName">
-    <input id="nameFeld" maxlength="40" placeholder="Anderer Name" autocomplete="name">
+    <input id="nameFeld" maxlength="40" placeholder="Dein Name" autocomplete="given-name" required>
     <button class="knopf" type="submit">Los</button>
   </form>
 </section>
@@ -227,11 +237,9 @@
     <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
   </div>
   <div class="aktionen" id="aktionen">
-    <button class="knopf gross" id="wahlLinks">◀ Links</button>
     <div class="mitte">
       <button class="kleinknopf" id="zurueck">↶ Zurück</button>
     </div>
-    <button class="knopf gross" id="wahlRechts">Rechts ▶</button>
   </div>
 </section>
 
@@ -281,9 +289,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const SPEICHER = "moenitindle-person";
+const SPEICHER = "moenitindle-name-v2";   // neuer Schlüssel: alle geben ihren Namen neu ein
 
-let REZEPT = {}, PERSONEN = [], person = localStorage.getItem(SPEICHER) || "";
+let REZEPT = {}, person = localStorage.getItem(SPEICHER) || "";
 let duell = null, beschaeftigt = false, nurIch = false;
 
 async function api(pfad, daten) {
@@ -301,15 +309,16 @@ function meldung(text) {
 function zeige(id) {
   document.querySelectorAll(".ansicht").forEach((el) => el.classList.toggle("aktiv", el.id === id));
   window.scrollTo(0, 0);
+  if (id !== "duell") baoAbbrechen();
   baoBegruesst(id);
 }
 
 /* ---------- Name ---------- */
 function nameAnsicht() {
-  $("namen").innerHTML = PERSONEN.map((n) => `<button data-name="${esc(n)}">${esc(n)}</button>`).join("");
+  $("nameFeld").value = "";
   zeige("name");
+  setTimeout(() => $("nameFeld").focus(), 300);
 }
-$("namen").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setzePerson(b.dataset.name); });
 $("andererName").addEventListener("submit", (e) => { e.preventDefault(); const n = $("nameFeld").value.trim(); if (n) setzePerson(n); });
 $("wechseln").addEventListener("click", nameAnsicht);
 
@@ -341,18 +350,37 @@ function chili(stufe) {
   return `<span class="chili" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">🌶</i>`).join("")}</span>`;
 }
 
+// Ersatzbild, solange kein Foto unter app/static/bilder/<id>.jpg liegt
+const BILD_EMOJI = {
+  f12: "🥓🫑", f2: "🐷🍯", f15: "🥩🥕🌶️", f9: "🐷🧄", f13: "🍗🍋", f3: "🥩🌶️", f16: "🐷🍄🌶️", f8: "🍗✨",
+  f4: "🍗🌶️", f10: "🐷🦑🥬", f5: "🐔🌶️", f7: "🥟🥬", f6: "🥯🐷", f14: "🐔🍚", f11: "🥩🌶️🔥",
+  s4: "🐚🥦", s5: "🦑🫑", s1: "🦐🌶️", s3: "🥗🐔",
+  t1: "🦆🥢", t2: "🍲🥚", t3: "🍲🌶️", t4: "🐾🌶️",
+  g12: "🍆🌶️", g1: "🥬🧄", g6: "🥒🧄", g10: "🥬🌶️", g9: "🧄🥓", g4: "🍄🌶️", g7: "🌱🥢", g13: "🌿🐷",
+};
+function bildHtml(r, klasse = "") {
+  const inhalt = r.bild
+    ? `<img src="/bilder/${encodeURIComponent(r.bild)}" alt="${esc(r.titel)}" draggable="false">`
+    : `<span class="emoji" aria-hidden="true">${BILD_EMOJI[r.id] || "🥢"}</span>`;
+  return `<div class="bild ${klasse}">${inhalt}</div>`;
+}
+
 function seiteHtml(r, seite) {
   const zusatz = r.zusatz && !/^[㐀-鿿\s]+$/.test(r.zusatz) ? `<div class="zusatz">${esc(r.zusatz)}</div>` : "";
   const schwer = r.schwer_erhaeltlich ? `<div class="zeile warnung">⚠ <span>Schwer erhältlich: ${esc(r.schwer_erhaeltlich)}</span></div>` : "";
   return `<div class="seite" data-seite="${seite}">
     <div class="wahl"><span>✓ Das!</span></div>
-    <div class="zeichen">${esc(r.zeichen)}</div>
-    <div class="titel">${esc(r.titel)}</div>${zusatz}
-    <div class="meta">
-      <div class="zeile">⏱ <span>${r.aktiv_min} Min. aktiv${r.passiv_min ? ` + ${r.passiv_min} passiv` : ""}</span></div>
-      <div class="zeile">${chili(r.schaerfe)} <span>${esc(r.schaerfe_text)}</span></div>
-      ${schwer}
-      <button class="rezeptknopf" data-rezept="${esc(r.id)}">Rezept ansehen</button>
+    ${bildHtml(r)}
+    <div class="anpreisung verborgen">${esc(r.anpreisung)}</div>
+    <div class="daten">
+      <div class="zeichen">${esc(r.zeichen)}</div>
+      <div class="titel">${esc(r.titel)}</div>${zusatz}
+      <div class="meta">
+        <div class="zeile">⏱ <span>${r.aktiv_min} Min. aktiv${r.passiv_min ? ` + ${r.passiv_min} passiv` : ""}</span></div>
+        <div class="zeile">${chili(r.schaerfe)} <span>${esc(r.schaerfe_text)}</span></div>
+        ${schwer}
+        <button class="rezeptknopf" data-rezept="${esc(r.id)}">Rezept ansehen</button>
+      </div>
     </div>
   </div>`;
 }
@@ -360,11 +388,12 @@ function seiteHtml(r, seite) {
 function zeigeDuell(d) {
   duell = d;
   const b = $("buehne");
-  b.className = "buehne"; b.style.transform = ""; b.style.opacity = "";
+  b.className = "buehne bildphase"; b.style.transform = ""; b.style.opacity = "";
   const L = REZEPT[d.links], R = REZEPT[d.rechts];
   b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs">VS</div>`;
   $("kategorie").textContent = L.kategorie;
   void b.offsetWidth; b.classList.add("rein");
+  baoAuftritt();
 }
 
 let erledigtBisher = 0;
@@ -384,7 +413,7 @@ async function ladeDuell() {
   zaehler(r.erledigt, r.total);
   fertigZustand(!r.duell);
   if (r.duell) zeigeDuell(r.duell);
-  else { baoJubelt(); baoSagt("Alle Duelle entschieden! 🎉 Schau in der Rangliste, was gewinnt.", 9000); }
+  else { baoJubelt(); baoSagt("{name}, du hast alle Duelle entschieden! 🎉 Schau in der Rangliste, was gewinnt.", 9000); }
 }
 
 async function starteDuelle() {
@@ -396,6 +425,7 @@ async function starteDuelle() {
 async function entscheide(seite) {
   if (!duell || beschaeftigt) return;
   beschaeftigt = true;
+  baoAbbrechen();
   const b = $("buehne");
   const gewinner = seite === "links" ? duell.links : seite === "rechts" ? duell.rechts : null;
   const richtung = seite === "links" ? -1 : seite === "rechts" ? 1 : 0;
@@ -408,7 +438,7 @@ async function entscheide(seite) {
     await ladeDuell();
     if (duell) {
       baoJubelt();
-      if (erledigtBisher > 0 && erledigtBisher % 10 === 0) baoSagt(BAO_LOB[(erledigtBisher / 10 - 1) % BAO_LOB.length].replace("{n}", erledigtBisher));
+      if (erledigtBisher > 0 && erledigtBisher % 10 === 0) bao.nachher = (BAO_LOB[(erledigtBisher / 10 - 1) % BAO_LOB.length].replace("{n}", erledigtBisher));
     }
   } catch (e) {
     meldung(e.message);
@@ -454,7 +484,7 @@ function markiere(dx) {
     const dy = e.clientY - start.y;
     if (!zieht) {
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
-        zieht = true; b.setPointerCapture(e.pointerId); b.classList.remove("rein"); b.classList.add("ziehen");
+        zieht = true; baoAbbrechen(); b.setPointerCapture(e.pointerId); b.classList.remove("rein"); b.classList.add("ziehen");
       } else if (Math.abs(dy) > 12) { start = null; return; }
       else return;
     }
@@ -477,13 +507,12 @@ function markiere(dx) {
   b.addEventListener("pointercancel", ende);
   b.addEventListener("click", (e) => {
     if (klickSperre) { e.stopPropagation(); e.preventDefault(); return; }
+    if (b.classList.contains("bildphase")) { e.stopPropagation(); baoAbbrechen(); zuDaten(); return; }
     const k = e.target.closest(".rezeptknopf");
     if (k) zeigeRezept(k.dataset.rezept);
   }, true);
 })();
 
-$("wahlLinks").addEventListener("click", () => entscheide("links"));
-$("wahlRechts").addEventListener("click", () => entscheide("rechts"));
 $("zurueck").addEventListener("click", rueckgaengig);
 document.addEventListener("keydown", (e) => {
   if (!$("duell").classList.contains("aktiv") || $("blatt").classList.contains("offen")) {
@@ -515,7 +544,10 @@ function markdown(md) {
 
 function zeigeRezept(id) {
   const r = REZEPT[id]; if (!r) return;
+  baoAbbrechen();
   $("blattInhalt").innerHTML = `<h3>${esc(r.name)}</h3>
+    ${r.anpreisung ? `<p class="anpreisung" style="margin:4px 0 6px">${esc(r.anpreisung)}</p>` : ""}
+    ${bildHtml(r)}
     <p style="color:var(--grau);margin:0">${esc(r.kategorie)} · ⏱ ${r.aktiv_min} + ${r.passiv_min} Min. · ${esc(r.schaerfe_text)}</p>
     ${markdown(r.text || "Kein Rezepttext vorhanden.")}`;
   $("blatt").scrollTop = 0;
@@ -554,37 +586,40 @@ $("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").c
 /* ---------- Bao, das Dampfbrötchen ---------- */
 const BAO_TIPPS = {
   name: [
-    "Hallo, ich bin Bao! Tipp auf deinen Namen, dann geht's los.",
+    "Hallo, ich bin Bao! Wie heisst du? Tipp deinen Namen ein, dann geht's los.",
     "Wir suchen zusammen das Silvestermenü aus. Du entscheidest immer zwischen zwei Rezepten.",
   ],
   duell: [
-    "Zwei Rezepte, ein Duell! Wisch zu dem, das du lieber kochen würdest.",
-    "Du kannst auch auf «◀ Links» oder «Rechts ▶» tippen.",
+    "Hallo {name}! Zwei Rezepte, ein Duell: Wisch die Karte zu dem Rezept, das du lieber kochen würdest.",
+    "Nach links wischen wählt das linke Rezept, nach rechts das rechte. Erscheint «✓ Das!», kannst du loslassen.",
+    "Keine Geduld? Tipp auf die Karte, dann siehst du sofort alle Angaben.",
     "«Rezept ansehen» zeigt dir Zutaten und Zubereitung.",
     "🌶 zeigt die Schärfe von 1 bis 4. ⏱ ist die Zeit am Herd, plus Wartezeit.",
     "⚠ heisst: Diese Zutat ist in der Schweiz schwer zu bekommen.",
     "Verwischt? «↶ Zurück» nimmt deine letzte Wahl zurück.",
     "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
-    "Du musst nicht alle Duelle machen. Jedes einzelne hilft!",
+    "Du musst nicht alle Duelle machen, {name}. Jedes einzelne hilft!",
     "Oben rechts in der «Rangliste» siehst du, was gerade vorne liegt.",
   ],
   rangliste: [
-    "Hier siehst du, wer gewinnt. «3 / 5» heisst: 3 von 5 Duellen gewonnen.",
+    "Schau mal, {name}: Hier siehst du, wer gewinnt. «3 / 5» heisst 3 von 5 Duellen gewonnen.",
     "Mit «Nur ich» siehst du nur deine eigenen Entscheidungen.",
     "Tipp auf ein Rezept, um es ganz zu lesen.",
   ],
 };
 const BAO_LOB = [
-  "Schon {n} Duelle! Weiter so! 🥟",
-  "{n} Entscheidungen, stark! Das Menü nimmt Form an.",
-  "{n}! Du bist ja ein richtiger Wok-Profi.",
-  "Wow, {n} Duelle. Das gibt ein feines Silvester!",
+  "Schon {n} Duelle, {name}! Weiter so! 🥟",
+  "{n} Entscheidungen, stark, {name}! Das Menü nimmt Form an.",
+  "{n}! {name}, du bist ja ein richtiger Wok-Profi.",
+  "Wow, {name}, {n} Duelle. Das gibt ein feines Silvester!",
 ];
 const bao = { ansicht: "name", index: {}, timer: null, gesehen: new Set() };
 
+const anrede = () => `${person}-San`;
 function baoSagt(text, dauer = 6500) {
   const b = $("sprechblase");
-  b.textContent = text;
+  b.removeAttribute("style");
+  b.textContent = text.replaceAll("{name}", anrede());
   b.classList.add("an");
   clearTimeout(bao.timer);
   bao.timer = setTimeout(() => b.classList.remove("an"), dauer);
@@ -603,9 +638,106 @@ function baoBegruesst(ansicht) {
   bao.ansicht = ansicht;
   if (bao.gesehen.has(ansicht)) return;   // pro Besuch nur einmal von selbst
   bao.gesehen.add(ansicht);
+  if (ansicht === "duell") { bao.hallo = true; return; }   // das übernimmt baoAuftritt()
   setTimeout(baoNaechsterTipp, 500);
 }
-$("bao").addEventListener("click", () => { baoJubelt(); baoNaechsterTipp(); });
+$("bao").addEventListener("click", () => { if (bao.unterwegs) return; baoJubelt(); baoNaechsterTipp(); });
+
+/* Baos Auftritt: springt zu beiden Rezepten, preist sie an, dann erscheinen Satz und Bild. */
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const wenigBewegung = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let auftrittNr = 0;
+bao.pos = { x: 0, y: 0 };
+
+function baoSpringe(x, y, dauer = 650) {
+  const el = $("bao"), von = bao.pos;
+  bao.pos = { x, y };
+  el.style.transform = x || y ? `translate(${x}px, ${y}px)` : "";
+  const anim = el.animate([
+    { transform: `translate(${von.x}px, ${von.y}px)` },
+    { transform: `translate(${(von.x + x) / 2}px, ${Math.min(von.y, y) - 70}px) rotate(-14deg)`, offset: 0.5 },
+    { transform: `translate(${x}px, ${y}px)` },
+  ], { duration: wenigBewegung ? 0 : dauer, easing: "ease-in-out" });
+  return anim.finished.catch(() => {});
+}
+
+function baoZielBei(seite) {
+  const r = $("bao").getBoundingClientRect(), s = seite.getBoundingClientRect();
+  const heimX = r.left - bao.pos.x, heimY = r.top - bao.pos.y;
+  return { x: s.left + s.width / 2 - r.width / 2 - heimX, y: s.top - r.height * 0.55 - heimY, s, h: r.height };
+}
+
+function blaseBei(text, s, unten) {
+  const b = $("sprechblase");
+  b.textContent = text;
+  Object.assign(b.style, { left: `${s.left + 10}px`, top: "auto", bottom: `${window.innerHeight - unten + 12}px`,
+    maxWidth: `${Math.max(140, s.width - 20)}px`, borderRadius: "16px", fontWeight: "600" });
+  clearTimeout(bao.timer);
+  b.classList.add("an");
+}
+function blaseWeg() {
+  const b = $("sprechblase");
+  b.classList.remove("an");
+  setTimeout(() => { if (!b.classList.contains("an")) b.removeAttribute("style"); }, 250);
+}
+function enthuelle(seite) { seite.querySelectorAll(".verborgen").forEach((el) => el.classList.remove("verborgen")); }
+
+async function baoAuftritt() {
+  const nr = ++auftrittNr;
+  const lebt = () => nr === auftrittNr && $("duell").classList.contains("aktiv");
+  bao.unterwegs = true;
+  await pause(700);   // zuerst die Seite, wie sie ist
+  if (lebt() && bao.hallo) {
+    bao.hallo = false;
+    baoSagt("Hallo {name}! Schau mal, was heute gegeneinander antritt:", 2400);
+    await pause(2200);
+  }
+  for (const seite of $("buehne").querySelectorAll(".seite")) {
+    if (!lebt()) return;
+    const ziel = baoZielBei(seite);
+    await baoSpringe(ziel.x, ziel.y);
+    if (!lebt()) return;
+    const satz = seite.querySelector(".anpreisung").textContent;
+    blaseBei(satz, ziel.s, seite.querySelector(".bild").getBoundingClientRect().bottom);
+    await pause(Math.min(3800, 1400 + satz.length * 30));
+    if (!lebt()) return;
+    blaseWeg();
+    enthuelle(seite);
+    await pause(450);
+  }
+  if (!lebt()) return;
+  await pause(1500);
+  if (!lebt()) return;
+  zuDaten();
+  await baoSpringe(0, 0);
+  if (nr !== auftrittNr) return;
+  bao.unterwegs = false;
+  if (!erledigtBisher && !bao.erklaert) {
+    bao.erklaert = true;
+    bao.index.duell = 2;
+    baoSagt("Und jetzt du, {name}! Wisch die Karte zum Rezept, das du lieber kochen würdest: nach links fürs linke, nach rechts fürs rechte.", 9000);
+  } else if (bao.nachher) {
+    baoSagt(bao.nachher);
+  }
+  bao.nachher = null;
+}
+
+function zuDaten() {
+  const b = $("buehne");
+  if (!b.classList.contains("bildphase")) return;
+  b.querySelectorAll(".seite").forEach(enthuelle);
+  b.classList.remove("bildphase");
+  b.classList.add("datenrein");
+}
+
+function baoAbbrechen() {
+  if (!bao.unterwegs) return;
+  auftrittNr++;
+  bao.unterwegs = false;
+  blaseWeg();
+  $("buehne").querySelectorAll(".seite").forEach(enthuelle);
+  baoSpringe(0, 0, 350);
+}
 $("sprechblase").addEventListener("click", () => $("sprechblase").classList.remove("an"));
 
 /* ---------- Start ---------- */
@@ -613,7 +745,6 @@ $("sprechblase").addEventListener("click", () => $("sprechblase").classList.remo
   try {
     const d = await api("/api/start");
     d.rezepte.forEach((r) => (REZEPT[r.id] = r));
-    PERSONEN = d.personen;
   } catch (e) { meldung("Server nicht erreichbar"); return; }
   if (person) starteDuelle(); else nameAnsicht();
 })();

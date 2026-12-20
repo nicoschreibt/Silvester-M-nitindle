@@ -24,6 +24,7 @@ Stand der Abstimmung: 20.12.2026, 4 Personen (Bästulongo, Lisa, Nico, Olga).
 - `aktiv_min`, `passiv_min`: grob geschätzte aktive und passive Zeit in Minuten
 - `schaerfe_1_bis_4`, `schaerfe`: geschätzte Schärfe (1 mild, 2 leicht scharf, 3 scharf, 4 sehr scharf), abgeleitet aus den Chili-Zutaten, nicht aus den Büchern
 - `schwer_erhaeltlich`: Zutaten, die in der Schweiz schwer zu bekommen sind (leer, wenn unproblematisch)
+- `anpreisung`: ein kurzer, begeisterter Satz zum Rezept, den die App auf der Karte zeigt
 
 Die Datei ist UTF-8 (mit BOM, damit Excel die Umlaute und chinesischen Zeichen richtig öffnet).
 
@@ -36,7 +37,7 @@ Die Rezepte stammen aus Fuchsia Dunlops Hunan-Kochbuch und «The Food of Taiwan�
 
 ## Die App: Rezept-Duelle
 
-Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer zum linken Rezept wischt (oder «◀ Links» tippt), wählt das linke, nach rechts das rechte. «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
+Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer die Karte nach links wischt, wählt das linke Rezept, nach rechts das rechte. Das Dampfbrötchen Bao unten links erklärt das beim ersten Mal. «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
 
 Es gibt 145 mögliche Duelle (Fleisch 105, Gemüse 28, Fisch 6, Tofu 6). Niemand muss alle machen: Rezepte, die jemand seltener gesehen hat, kommen zuerst.
 

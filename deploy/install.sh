@@ -64,10 +64,12 @@ fi
 info "Kopiere App nach ${INSTALL_DIR}"
 systemctl stop "$APP_NAME" >/dev/null 2>&1 || true
 rm -rf "$INSTALL_DIR"
-install -d -m 755 "$INSTALL_DIR" "$INSTALL_DIR/app" "$INSTALL_DIR/app/static"
-install -m 644 "$SOURCE_DIR/app/server.py" "$INSTALL_DIR/app/server.py"
-install -m 644 "$SOURCE_DIR/app/static/index.html" "$INSTALL_DIR/app/static/index.html"
+install -d -m 755 "$INSTALL_DIR"
+cp -r "$SOURCE_DIR/app" "$INSTALL_DIR/app"
+find "$INSTALL_DIR" -name __pycache__ -prune -exec rm -rf {} +
 install -m 644 "$SOURCE_DIR/rezepte.csv" "$SOURCE_DIR/rezepte.md" "$INSTALL_DIR/"
+chown -R root:root "$INSTALL_DIR"
+chmod -R u=rwX,go=rX "$INSTALL_DIR"
 install -d -m 750 -o "$APP_USER" -g "$APP_USER" "$DATA_DIR"
 
 # --- systemd-Dienst

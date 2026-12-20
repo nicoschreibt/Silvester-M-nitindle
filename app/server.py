@@ -28,6 +28,9 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
 
 KATEGORIEN = ["Fleisch", "Fisch", "Tofu", "Gemüse"]
+BILDER_DIR = os.path.join(APP_DIR, "static", "bilder")
+BILD_TYPEN = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+BILD_NAME = re.compile(r"^[a-z0-9_-]+\.(jpg|jpeg|png|webp)$")
 META_PRAEFIXE = ("- Stimmen:", "- Zeit:", "- Schärfe:", "- Schwer erhältlich:")
 CJK = re.compile(r"[㐀-鿿]+")
 
@@ -52,6 +55,14 @@ def lade_rezepttexte(pfad):
     return texte
 
 
+def finde_bild(rezept_id):
+    """Foto unter app/static/bilder/<id>.jpg|.jpeg|.png|.webp, sonst None."""
+    for endung in BILD_TYPEN:
+        if os.path.isfile(os.path.join(BILDER_DIR, rezept_id + endung)):
+            return rezept_id + endung
+    return None
+
+
 def lade_rezepte():
     texte = lade_rezepttexte(os.path.join(REZEPTE_DIR, "rezepte.md"))
     rezepte = []
@@ -71,6 +82,8 @@ def lade_rezepte():
                 "schaerfe": int(r["schaerfe_1_bis_4"] or 1),
                 "schaerfe_text": r["schaerfe"],
                 "schwer_erhaeltlich": r["schwer_erhaeltlich"].strip(),
+                "anpreisung": (r.get("anpreisung") or "").strip(),
+                "bild": finde_bild(r["id"]),
                 "text": texte.get(name, ""),
             })
     rezepte.sort(key=lambda x: (KATEGORIEN.index(x["kategorie"]) if x["kategorie"] in KATEGORIEN else 99, x["titel"]))
@@ -84,18 +97,6 @@ PAARE = [
     for kat in KATEGORIEN
     for a, b in combinations([r for r in REZEPTE if r["kategorie"] == kat], 2)
 ]
-
-
-def lade_personen():
-    """Namen aus der ursprünglichen Abstimmung als Vorschläge."""
-    namen = set()
-    with open(os.path.join(REZEPTE_DIR, "rezepte.csv"), encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f):
-            namen.update(n.strip() for n in r["abstimmende"].split(",") if n.strip())
-    return sorted(namen)
-
-
-PERSONEN = lade_personen()
 
 
 # ---------------------------------------------------------------- Datenbank
@@ -179,12 +180,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # kurz und ohne IP-Adressen
         print(f"{self.command} {self.path.split('?')[0]} {args[1] if len(args) > 1 else ''}", flush=True)
 
-    def sende(self, status, daten, typ="application/json; charset=utf-8"):
+    def sende(self, status, daten, typ="application/json; charset=utf-8", cache="no-store"):
         body = daten if isinstance(daten, bytes) else json.dumps(daten, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", typ)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
@@ -204,8 +205,15 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ("/", "/index.html"):
             with open(os.path.join(APP_DIR, "static", "index.html"), "rb") as f:
                 return self.sende(200, f.read(), "text/html; charset=utf-8")
+        if url.path.startswith("/bilder/"):
+            name = url.path[len("/bilder/"):]
+            pfad = os.path.join(BILDER_DIR, name)
+            if BILD_NAME.match(name) and os.path.isfile(pfad):
+                with open(pfad, "rb") as f:
+                    return self.sende(200, f.read(), BILD_TYPEN[os.path.splitext(name)[1]], "public, max-age=86400")
+            return self.sende(404, {"fehler": "Bild nicht gefunden"})
         if url.path == "/api/start":
-            return self.sende(200, {"rezepte": REZEPTE, "personen": PERSONEN, "kategorien": KATEGORIEN,
+            return self.sende(200, {"rezepte": REZEPTE, "kategorien": KATEGORIEN,
                                     "paare_total": len(PAARE)})
         if url.path == "/api/duell":
             person = gueltige_person(q.get("person"))
