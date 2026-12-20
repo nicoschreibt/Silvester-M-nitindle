@@ -290,7 +290,6 @@
   .horoskop dt { display: inline; color: var(--grau); }
   .horoskop dt::after { content: ": "; }
   .horoskop dd { display: inline; margin: 0; font-weight: 700; }
-  .hk-fuss { color: var(--grau); font-size: 12.5px; font-style: italic; }
 
   /* Etwas grössere Schrift überall */
   body { font-size: 17px; }
@@ -644,12 +643,11 @@ function horoskopHtml(h) {
   if (h.n) extra.push(`Schärfe deiner Seele: <b>${h.scharf.toFixed(1)} von 4</b>. Geduld: <b>${Math.round(h.zeit)} Minuten</b> pro Gericht.`);
   return `<section class="horoskop">
     <div class="hk-kopf"><span class="hk-emoji">${z.emoji}</span>
-      <div><small>${esc(anrede())}, dein chinesisches Sternzeichen*</small><h2>${esc(z.name)}</h2></div></div>
+      <div><small>${esc(anrede())}, dein chinesisches Sternzeichen</small><h2>${esc(z.name)}</h2></div></div>
     <p>${esc(z.text)}</p>
     ${extra.map((t) => `<p class="hk-extra">${t}</p>`).join("")}
     <dl><div><dt>Element</dt><dd>${esc(z.element)}</dd></div><div><dt>Glückszahl</dt><dd>${esc(z.zahl)}</dd></div>
       <div><dt>Passt zu</dt><dd>${esc(z.passt)}</dd></div></dl>
-    <small class="hk-fuss">* Von Rong Pu aus deinen Duellen gelesen. Garantiert falsch, null Prozent Astrologie.</small>
   </section>`;
 }
 
