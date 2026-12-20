@@ -107,7 +107,9 @@
     background: linear-gradient(to bottom, rgba(30,10,5,0), rgba(30,10,5,.6) 40%, rgba(30,10,5,.78)); }
   .buehne.datenrein .daten { animation: rein .35s ease-out; }
   .seite .verborgen { opacity: 0; transform: scale(.85); transition-delay: 0s; }
-  .blatt .bild { max-height: 200px; height: 200px; margin: 10px 0; }
+  .blatt .bild { max-height: 200px; height: 200px; margin: 10px 0 2px; }
+  .blatt .bildquelle { margin: 0 0 8px; font-size: 12px; }
+  .blatt .bildquelle a { color: var(--grau); }
   .meta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-top: auto; }
   .meta .zeile { display: flex; gap: 6px; align-items: baseline; }
   .chili { letter-spacing: 1px; }
@@ -618,6 +620,7 @@ function zeigeRezept(id) {
   $("blattInhalt").innerHTML = `<h3>${esc(r.name)}</h3>
     ${r.anpreisung ? `<p class="anpreisung" style="margin:4px 0 6px">${esc(r.anpreisung)}</p>` : ""}
     ${bildHtml(r)}
+    ${r.bildquelle ? `<p class="bildquelle"><a href="${esc(r.bildquelle.url)}" target="_blank" rel="noopener">${esc(r.bildquelle.text)}</a></p>` : ""}
     <p style="color:var(--grau);margin:0">${esc(r.kategorie)} · ⏱ ${r.aktiv_min} + ${r.passiv_min} Min. · ${esc(r.schaerfe_text)}</p>
     ${markdown(r.text || "Kein Rezepttext vorhanden.")}`;
   $("blatt").scrollTop = 0;

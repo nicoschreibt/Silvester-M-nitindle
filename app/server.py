@@ -63,7 +63,17 @@ def finde_bild(rezept_id):
     return None
 
 
+def lade_bildquellen():
+    """Quellenangaben zu den Fotos (Pflicht bei Creative-Commons-Lizenzen)."""
+    try:
+        with open(os.path.join(BILDER_DIR, "quellen.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
 def lade_rezepte():
+    quellen = lade_bildquellen()
     texte = lade_rezepttexte(os.path.join(REZEPTE_DIR, "rezepte.md"))
     rezepte = []
     with open(os.path.join(REZEPTE_DIR, "rezepte.csv"), encoding="utf-8-sig", newline="") as f:
@@ -84,6 +94,7 @@ def lade_rezepte():
                 "schwer_erhaeltlich": r["schwer_erhaeltlich"].strip(),
                 "anpreisung": (r.get("anpreisung") or "").strip(),
                 "bild": finde_bild(r["id"]),
+                "bildquelle": quellen.get(finde_bild(r["id"]) or "", None),
                 "text": texte.get(name, ""),
             })
     rezepte.sort(key=lambda x: (KATEGORIEN.index(x["kategorie"]) if x["kategorie"] in KATEGORIEN else 99, x["titel"]))
