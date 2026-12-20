@@ -1,4 +1,42 @@
 {
-  "f12.jpg": {"text": "Foto: Flickr, Creative-Commons-Lizenz", "url": "https://www.flickr.com/photo.gne?id=4393337926"},
-  "f9.jpg": {"text": "Foto: Flickr, Creative-Commons-Lizenz", "url": "https://www.flickr.com/photo.gne?id=4252346825"}
+  "f12.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=4393337926"
+  },
+  "f9.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=4252346825"
+  },
+  "g1.jpg": {
+    "text": "Foto: Wikimedia Commons, freie Lizenz",
+    "url": "https://commons.wikimedia.org/wiki/File:Stir-fried_spicy_water_spinach_%28%E6%90%B6%E7%A9%BA%E5%BF%83%E8%8F%9C%29_-_made_in_Fresno%2C_California.png"
+  },
+  "g4.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=42950471061"
+  },
+  "g6.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=4403126992"
+  },
+  "g10.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=1697263321"
+  },
+  "g12.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=5189547870"
+  },
+  "s1.jpg": {
+    "text": "Foto: Wikimedia Commons, freie Lizenz",
+    "url": "https://commons.wikimedia.org/wiki/File:Spicy_Sichuan_Prawns.JPG"
+  },
+  "s3.jpg": {
+    "text": "Foto: Wikimedia Commons, freie Lizenz",
+    "url": "https://commons.wikimedia.org/wiki/File:Chuka_kurage%28jellyfish%29_2014.jpg"
+  },
+  "s5.jpg": {
+    "text": "Foto: Flickr, Creative-Commons-Lizenz",
+    "url": "https://www.flickr.com/photo.gne?id=5705849622"
+  }
 }
