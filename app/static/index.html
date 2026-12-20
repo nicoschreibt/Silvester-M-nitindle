@@ -129,6 +129,38 @@
 
   .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   .meldung.an { opacity: 1; }
+  /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .ansicht { max-width: 1000px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    #duell.aktiv { display: grid; grid-template-columns: 84px 1fr 84px; grid-template-rows: auto auto auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
+    #duell header { grid-column: 1 / -1; }
+    #duell .fortschritt { grid-column: 1 / -1; margin: 2px 0; }
+    #duell .kategorie { grid-column: 1 / -1; margin: 0; }
+    #duell .hinweis { display: none; }
+    .buehne-rahmen { grid-column: 2; grid-row: 4; min-height: 0; }
+    .fertig { grid-column: 1 / -1; grid-row: 4; }
+    .aktionen { display: contents; }
+    #wahlLinks { grid-column: 1; grid-row: 4; }
+    #wahlRechts { grid-column: 3; grid-row: 4; }
+    #wahlLinks, #wahlRechts { border-radius: 18px; font-size: 15px; padding: 8px 4px; }
+    .aktionen .mitte { grid-column: 1 / -1; grid-row: 5; flex-direction: row; justify-content: center; }
+    .seite { padding: 12px 22px 10px 14px; gap: 6px; overflow-y: auto; }
+    .seite + .seite { padding: 12px 14px 10px 30px; }
+    .zeichen { font-size: 24px; }
+    .titel { font-size: 16px; }
+    .meta { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+    .rezeptknopf { margin-top: 2px; padding: 6px 10px; }
+    .vs { width: 40px; height: 40px; font-size: 13px; }
+  }
+
+  /* Hochformat auf Touch-Geräten: zum Drehen auffordern */
+  .drehen { display: none; position: fixed; inset: 0; z-index: 30; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px; }
+  .drehen .handy { font-size: 64px; animation: drehen 2s ease-in-out infinite; }
+  @keyframes drehen { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  .drehen #querKnopf { display: none; }
+  .drehen.kann-sperren #querKnopf { display: inline-block; }
+  @media (orientation: portrait) and (pointer: coarse) { .drehen { display: flex; } }
+
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -194,6 +226,12 @@
   <div id="blattInhalt"></div>
 </article>
 <div class="meldung" id="meldung"></div>
+<div class="drehen" id="drehen">
+  <div class="handy">📱</div>
+  <h1>Bitte Handy drehen</h1>
+  <p class="untertitel">Die Duelle funktionieren nur im Querformat.</p>
+  <button class="knopf" id="querKnopf">Vollbild im Querformat</button>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
@@ -229,7 +267,23 @@ $("namen").addEventListener("click", (e) => { const b = e.target.closest("button
 $("andererName").addEventListener("submit", (e) => { e.preventDefault(); const n = $("nameFeld").value.trim(); if (n) setzePerson(n); });
 $("wechseln").addEventListener("click", nameAnsicht);
 
+/* ---------- Querformat ---------- */
+// Sperren geht nur auf Android (Chrome) und nur im Vollbild; iPhones können es nicht.
+const kannSperren = !!(screen.orientation && screen.orientation.lock && document.documentElement.requestFullscreen);
+const istTouch = matchMedia("(pointer: coarse)").matches;
+if (kannSperren) $("drehen").classList.add("kann-sperren");
+
+async function querSperren() {
+  if (!kannSperren || !istTouch) return;
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+    await screen.orientation.lock("landscape");
+  } catch (e) { /* Browser erlaubt es nicht: der Hinweis zum Drehen bleibt */ }
+}
+$("querKnopf").addEventListener("click", querSperren);
+
 function setzePerson(n) {
+  querSperren();
   person = n.replace(/\s+/g, " ").slice(0, 40);
   localStorage.setItem(SPEICHER, person);
   $("werName").textContent = person;
