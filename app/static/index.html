@@ -12,7 +12,6 @@
     /* Corporate Design «Silvester in Shanghai 1900» (vis/cd/corporate-design.md) */
     --bg: #17291d; --bg2: #2F523B; --rot: #A6341F; --gold: #C8A455; --gold2: #e3d1a0;
     --papier: #F5E9D3; --tinte: #2B241C; --grau: #7a6a55; --gruen: #2F523B;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -54,7 +53,7 @@
   .hinweis { text-align: center; color: rgba(251,244,230,.6); font-size: 13px; }
   .buehne-rahmen { flex: 1; display: flex; align-items: stretch; position: relative; min-height: 380px; }
   .buehne {
-    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(110px, 1fr) auto; gap: 0; position: relative;
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: var(--bildhoehe, minmax(110px, 1fr)) auto; gap: 0; position: relative;
     background: var(--papier); color: var(--tinte); border-radius: 22px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
     box-shadow: 0 18px 40px rgba(0,0,0,.45); touch-action: pan-y; user-select: none; -webkit-user-select: none;
     transition: transform .25s ease, opacity .25s ease;
@@ -103,10 +102,6 @@
     background: linear-gradient(to bottom, rgba(30,10,5,0), rgba(30,10,5,.55) 45%, rgba(30,10,5,.75));
     text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   .bild .anpreisung.verborgen { transform: translateY(100%); }
-  /* Datenphase: Bild ist kleiner, also Teller nach oben und Unterschrift flacher */
-  .buehne:not(.bildphase) .teller { transform: translateY(-16%); }
-  .buehne:not(.bildphase) .bild .anpreisung { padding-top: 16px; font-size: 12.5px;
-    background: linear-gradient(to bottom, rgba(30,10,5,0), rgba(30,10,5,.6) 40%, rgba(30,10,5,.78)); }
   .buehne.datenrein .daten { animation: rein .35s ease-out; }
   .seite .verborgen { opacity: 0; transform: scale(.85); transition-delay: 0s; }
   .blatt .bild { max-height: 200px; height: 200px; margin: 10px 0 2px; }
@@ -124,8 +119,6 @@
     background: var(--rot); color: var(--gold2); display: grid; place-items: center; font-weight: 900; font-size: 15px;
     box-shadow: 0 0 0 4px var(--papier); pointer-events: none; z-index: 2;
   }
-  .aktionen { display: flex; justify-content: center; margin-top: 10px; }
-  .aktionen .mitte { display: flex; gap: 6px; }
   .fertig { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
   .fertig { overflow-y: auto; padding: 6px 0; gap: 10px; justify-content: flex-start; }
   .fertig > :first-child { margin-top: auto; }   /* zentriert, ohne oben abzuschneiden */
@@ -183,8 +176,8 @@
   .meldung { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #000c; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
   .meldung.an { opacity: 1; }
   /* Rong Pu, der alte Meister (Maskottchen; im Code heisst er noch «bao») */
-  #duell, #rangliste { padding-bottom: max(78px, env(safe-area-inset-bottom)); }
-  .bao { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); z-index: 9;
+  #rangliste header { justify-content: flex-end; }   /* oben links steht Rong Pu */
+  .bao { position: fixed; left: max(8px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); z-index: 9;
     width: 64px; height: 64px; padding: 0; }
   .bao svg { width: 100%; height: 100%; overflow: visible; animation: tanzen 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
   .bao .arm-l { transform-origin: 34px 66px; animation: winken-l .7s ease-in-out infinite alternate; }
@@ -197,24 +190,22 @@
   @keyframes tippen { from { transform: translateY(0); } to { transform: translateY(-2px); } }
   @keyframes jubel { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-22px) rotate(-180deg) scale(1.1); }
     70% { transform: translateY(-4px) rotate(-360deg); } 100% { transform: translateY(0) rotate(-360deg); } }
-  .sprechblase { position: fixed; left: max(76px, calc(env(safe-area-inset-left) + 68px)); bottom: max(46px, calc(env(safe-area-inset-bottom) + 40px)); z-index: 9;
+  .sprechblase { position: fixed; left: max(76px, calc(env(safe-area-inset-left) + 68px)); top: max(28px, calc(env(safe-area-inset-top) + 24px)); z-index: 9;
     max-width: min(280px, calc(100vw - 96px)); background: var(--papier); color: var(--tinte); border-radius: 16px 16px 16px 4px;
     padding: 10px 14px; font-size: 14px; line-height: 1.35; box-shadow: 0 6px 18px rgba(0,0,0,.35);
-    opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 100%; transition: opacity .2s, transform .2s; pointer-events: none; }
+    opacity: 0; transform: translateY(6px) scale(.96); transform-origin: 0 0; transition: opacity .2s, transform .2s; pointer-events: none; }
   .sprechblase.an { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
 
 
   /* ===== Corporate Design: Yuefenpai-Plakat, Shanghai 1900 ===== */
-  body { font-family: var(--serif); background: radial-gradient(130% 90% at 50% 0%, #35583f, #1d3325 65%, #132219); }
+  body { background: radial-gradient(130% 90% at 50% 0%, #35583f, #1d3325 65%, #132219); }
   body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: .22; mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .14 0 0 0 0 .11 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  h1, h2, h3, .kategorie, .titel, .logo { font-family: var(--serif); }
   .cn { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; }
-  .knopf { background: var(--rot); color: var(--papier); border-radius: 6px; border: 1px solid var(--gold); letter-spacing: .4px;
+  .knopf { background: var(--rot); color: var(--papier); border-radius: 6px; border: 1px solid var(--gold);
     box-shadow: 0 2px 0 rgba(0,0,0,.3), inset 0 0 0 2px rgba(245,233,211,.12); }
   .kleinknopf { border: 1px solid rgba(200,164,85,.6); color: var(--gold2); border-radius: 6px; }
   form.anderer input { border-radius: 6px; border-color: rgba(200,164,85,.6); background: rgba(245,233,211,.08); }
-  .kategorie { letter-spacing: 3px; font-size: 14px; }
   .kategorie .cn { letter-spacing: 0; font-size: 17px; margin-right: 6px; }
 
   /* Karte als gerahmtes Plakat */
@@ -230,12 +221,10 @@
   .bild[data-kat="Fisch"]  { --hg1: #c6d8c8; --hg2: #628d7f; --hg3: #355e52; }
   .bild[data-kat="Tofu"]   { --hg1: #f3e4c4; --hg2: #d0b07a; --hg3: #a68650; }
   .bild[data-kat="Gemüse"] { --hg1: #d3dfb4; --hg2: #7f9a5c; --hg3: #4f6b3a; }
-  .bild .anpreisung { z-index: 2; font-family: var(--serif); font-style: italic;
+  .bild .anpreisung { z-index: 2;
     background: linear-gradient(to bottom, rgba(43,36,28,0), rgba(43,36,28,.6) 45%, rgba(43,36,28,.82)); }
-  .buehne:not(.bildphase) .bild .anpreisung { background: linear-gradient(to bottom, rgba(43,36,28,0), rgba(43,36,28,.65) 40%, rgba(43,36,28,.85)); }
   .zeichen { color: var(--rot); }
-  .titel { font-weight: 700; }
-  .rezeptknopf { border-radius: 6px; border-color: var(--gruen); color: var(--gruen); font-family: var(--serif); }
+  .rezeptknopf { border-radius: 6px; border-color: var(--gruen); color: var(--gruen); }
   .warnung { color: #8a4b1a; }
   /* Schärfe als rote Stempel-Siegel */
   .stempel { display: inline-flex; gap: 2px; }
@@ -250,19 +239,11 @@
   /* Wahl: Stimme wird abgestempelt */
   .seite .wahl { background: rgba(200,164,85,.16); border: 3px solid var(--gold); border-radius: 8px; align-items: center; padding-top: 0; z-index: 3; }
   .seite .wahl span { background: rgba(245,233,211,.92); color: var(--rot); border: 3px double var(--rot); border-radius: 6px; padding: 4px 14px 6px;
-    font-family: var(--serif); font-size: 15px; font-weight: 800; transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+    font-size: 15px; font-weight: 800; transform: rotate(-12deg); display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
   .seite .wahl span b { font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-size: 36px; }
   .seite .wahl.stempeln span { animation: stempeln .3s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes stempeln { from { transform: rotate(-12deg) scale(1.9); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
 
-  /* Kalenderband mit goldenen Münzen: wie viele Menü-Plätze schon entschieden sind */
-  .aktionen { gap: 14px; align-items: center; flex-wrap: wrap; }
-  .kalender { display: flex; gap: 10px; padding: 5px 10px; border: 1px solid rgba(200,164,85,.5); border-radius: 6px; background: rgba(23,41,29,.6); }
-  .kgruppe { display: inline-flex; align-items: center; gap: 3px; color: var(--gold2); font-size: 13px; }
-  .kgruppe b { font-weight: 400; margin-right: 2px; }
-  .muenze { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--gold); display: inline-grid; place-items: center; }
-  .muenze.an { background: radial-gradient(circle at 35% 35%, #ead18f, #b48e3e); }
-  .muenze.an::after { content: ""; width: 4px; height: 4px; background: #3a2e1c; }
 
   /* Namensseite mit Plakat */
   #name .namen-text { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -272,7 +253,7 @@
   .untertitel { color: var(--gold2); }
 
   /* Sprechblase, Listen, Blatt */
-  .sprechblase { border: 1px solid var(--gold); border-radius: 10px 10px 10px 2px; font-family: var(--serif); }
+  .sprechblase { border: 1px solid var(--gold); border-radius: 2px 10px 10px 10px; }
   .liste, .menuepunkt { border-radius: 10px; border: 1px solid var(--gold); }
   .gruppe h2 .cn { font-size: 16px; letter-spacing: 0; margin-right: 6px; }
   .eintrag.gewaehlt .platz { color: var(--gold); }
@@ -280,20 +261,39 @@
   .blatt { border-top: 3px double var(--gold); }
   .fertig h1 .cn { color: var(--gold); margin-right: 8px; }
 
+  /* Etwas grössere Schrift überall */
+  body { font-size: 17px; }
+  .kategorie { font-size: 14.5px; }
+  .titel { font-size: 19px; }
+  .zusatz { font-size: 14px; }
+  .meta { font-size: 14.5px; }
+  .rezeptknopf { font-size: 15.5px; }
+  .bild .anpreisung { font-size: 14.5px; }
+  .stempel i { width: 17px; height: 17px; font-size: 11px; }
+  .sprechblase { font-size: 15.5px; }
+  .kleinknopf { font-size: 15px; }
+  .eintrag .n { font-size: 16.5px; }
+  .eintrag .zahl { font-size: 13px; }
+  .gruppe h2 { font-size: 14px; }
+  .menuepunkt .n { font-size: 15.5px; }
+  .menuepunkt .kat { font-size: 12px; }
+  .blatt h3 { font-size: 23px; }
+  .blatt p, .blatt li { font-size: 16.5px; }
+  .blatt .bildquelle { font-size: 13px; }
+
   /* Querformat auf dem Handy: Wahlknöpfe links und rechts neben die Karten */
   @media (orientation: landscape) and (max-height: 540px) {
     .ansicht { max-width: 1000px; padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-    #duell.aktiv { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 4px 10px; height: 100dvh; min-height: 0; }
+    #duell.aktiv { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 4px 10px; height: 100dvh; min-height: 0; }
     #duell .kategorie { grid-column: 1 / -1; grid-row: 1; margin: 0; }
     #duell .hinweis { display: none; }
     .buehne-rahmen { grid-column: 1; grid-row: 2; min-height: 0; }
     .fertig { grid-column: 1 / -1; grid-row: 2; }
-    .aktionen { grid-column: 1; grid-row: 3; margin-top: 0; }
     .seite { padding: 10px 22px 10px 12px; }
     .seite .daten { padding-top: 8px; }
     .seite + .seite { padding: 10px 12px 10px 28px; }
     .zeichen { font-size: 24px; }
-    .titel { font-size: 16px; }
+    .titel { font-size: 17.5px; }
     .meta { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
     .daten { gap: 6px; }
     .rezeptknopf { margin-top: 2px; padding: 6px 10px; }
@@ -301,17 +301,15 @@
     .menue { gap: 8px; margin-top: 4px; }
     .menuepunkt { padding: 6px; gap: 3px; }
     .menuepunkt .bild { height: 54px; }
-    .menuepunkt .n { font-size: 13px; }
+    .menuepunkt .n { font-size: 14.5px; }
     .fertig h1 { font-size: 19px; margin: 0; }
     #duell.aktiv { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-    .aktionen .mitte { min-height: 46px; align-items: center; }
-    .bao { width: 50px; height: 50px; bottom: max(2px, env(safe-area-inset-bottom)); }
-    .sprechblase { left: max(64px, calc(env(safe-area-inset-left) + 58px)); bottom: max(34px, calc(env(safe-area-inset-bottom) + 30px)); }
+    .bao { width: 46px; height: 46px; top: max(0px, env(safe-area-inset-top)); }
+    .sprechblase { left: max(60px, calc(env(safe-area-inset-left) + 54px)); top: max(22px, calc(env(safe-area-inset-top) + 18px)); }
     #name.aktiv { flex-direction: row; align-items: center; gap: 28px; }
     .plakat { max-height: 84dvh; max-width: 55vw; }
     .logo { font-size: 30px; }
     h1 { font-size: 22px; }
-    .kalender { padding: 3px 8px; }
   }
 
   /* Hochformat auf Touch-Geräten: zum Drehen auffordern */
@@ -352,12 +350,6 @@
     <div class="fertig-knoepfe">
       <button class="kleinknopf" id="nochmals">Nochmals schauen</button>
       <button class="knopf" id="fertigRangliste">Zur Rangliste</button>
-    </div>
-  </div>
-  <div class="aktionen" id="aktionen">
-    <div class="kalender" id="kalender" title="Goldene Münze = Platz im Menü entschieden"></div>
-    <div class="mitte">
-      <button class="kleinknopf" id="zurueck">↶ Zurück</button>
     </div>
   </div>
 </section>
@@ -484,11 +476,6 @@ const KAT_ZEICHEN = { Fleisch: "肉", Fisch: "鱼", Tofu: "豆腐", Gemüse: "�
 function chili(stufe) {   // Schärfe als rote Stempel-Siegel
   return `<span class="stempel" title="Schärfe ${stufe} von 4">${[1, 2, 3, 4].map((i) => `<i class="${i <= stufe ? "an" : ""}">辣</i>`).join("")}</span>`;
 }
-function zeigeKalender(entschieden) {
-  if (!START) return;
-  $("kalender").innerHTML = START.kategorien.map((k) => `<span class="kgruppe" title="${esc(k)}"><b class="cn">${KAT_ZEICHEN[k] || ""}</b>${
-    Array.from({ length: START.ziel[k] || 1 }, () => `<i class="muenze${entschieden[k] ? " an" : ""}"></i>`).join("")}</span>`).join("");
-}
 
 // Ersatzbild, solange kein Foto unter app/static/bilder/<id>.jpg liegt
 const BILD_EMOJI = {
@@ -535,6 +522,8 @@ function zeigeDuell(d) {
   duell = d;
   const b = $("buehne");
   b.className = "buehne bildphase"; b.style.transform = ""; b.style.opacity = "";
+  b.style.removeProperty("--bildhoehe");
+  b.scrollTop = 0;
   const L = REZEPT[d.links], R = REZEPT[d.rechts];
   b.innerHTML = seiteHtml(L, "links") + seiteHtml(R, "rechts") + `<div class="vs"><b>对</b><small>VS</small></div>`;
   $("kategorie").innerHTML = `<span class="cn">${KAT_ZEICHEN[L.kategorie] || ""}</span>${esc(L.kategorie)}`;
@@ -549,7 +538,7 @@ function zaehler(erledigt, total) {
 
 function fertigZustand(fertig) {
   $("fertig").style.display = fertig ? "flex" : "none";
-  ["rahmen", "aktionen", "kategorie", "hinweis"].forEach((id) => ($(id).style.display = fertig ? "none" : ""));
+  ["rahmen", "kategorie", "hinweis"].forEach((id) => ($(id).style.display = fertig ? "none" : ""));
 }
 
 const titelListe = (ids) => ids.map((id) => REZEPT[id].titel).join(" und ");
@@ -582,7 +571,6 @@ $("nochmals").addEventListener("click", () => ladeDuell().catch((e) => meldung(e
 async function ladeDuell() {
   const r = await api(`/api/duell?person=${encodeURIComponent(person)}`);
   zaehler(r.erledigt);
-  zeigeKalender(r.entschieden);
   const ansage = neueEntscheide(r.entschieden);
   fertigZustand(!r.duell);
   if (r.duell) {
@@ -638,7 +626,6 @@ async function rueckgaengig() {
     if (!r.duell) { meldung("Nichts zum Zurücknehmen"); return; }
     const z = await api(`/api/duell?person=${encodeURIComponent(person)}`);
     zaehler(z.erledigt);
-    zeigeKalender(z.entschieden);
     bekannteEntscheide = new Set(Object.keys(z.entschieden));
     fertigZustand(false);
     zeigeDuell(r.duell);
@@ -697,7 +684,6 @@ function markiere(dx) {
   }, true);
 })();
 
-$("zurueck").addEventListener("click", rueckgaengig);
 document.addEventListener("keydown", (e) => {
   if (!$("duell").classList.contains("aktiv") || $("blatt").classList.contains("offen")) {
     if (e.key === "Escape") schliesseRezept();
@@ -780,7 +766,6 @@ const BAO_TIPPS = {
     "«Rezept ansehen» zeigt dir Zutaten und Zubereitung.",
     "🌶 zeigt die Schärfe von 1 bis 4. ⏱ ist die Zeit am Herd, plus Wartezeit.",
     "⚠ heisst: Diese Zutat ist in der Schweiz schwer zu bekommen.",
-    "Verwischt? «↶ Zurück» nimmt deine letzte Wahl zurück.",
     "Es treten immer Rezepte aus derselben Kategorie gegeneinander an: Fleisch, Fisch, Tofu oder Gemüse.",
     "Wer zwei Duelle verliert, fliegt raus. Am Ende bleiben 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse übrig.",
     "Alle spielen zusammen, {name}: Deine Stimmen und die der anderen zählen gemeinsam.",
@@ -839,7 +824,7 @@ function baoSpringe(x, y, dauer = 650) {
   el.style.transform = x || y ? `translate(${x}px, ${y}px)` : "";
   const anim = el.animate([
     { transform: `translate(${von.x}px, ${von.y}px)` },
-    { transform: `translate(${(von.x + x) / 2}px, ${Math.min(von.y, y) - 70}px) rotate(-14deg)`, offset: 0.5 },
+    { transform: `translate(${(von.x + x) / 2}px, ${Math.min(von.y, y) - 36}px) rotate(-14deg)`, offset: 0.5 },
     { transform: `translate(${x}px, ${y}px)` },
   ], { duration: wenigBewegung ? 0 : dauer, easing: "ease-in-out" });
   return anim.finished.catch(() => {});
@@ -949,6 +934,8 @@ function zuDaten() {
   const b = $("buehne");
   if (!b.classList.contains("bildphase")) return;
   b.querySelectorAll(".seite").forEach(enthuelle);
+  // Bild behält seine volle Grösse, die Daten kommen darunter: hochscrollen zeigt wieder das ganze Bild.
+  b.style.setProperty("--bildhoehe", `${Math.max(110, b.clientHeight - 28)}px`);
   b.classList.remove("bildphase");
   b.classList.add("datenrein");
   setTimeout(() => {
@@ -956,7 +943,7 @@ function zuDaten() {
     b.scrollTo({ top: b.scrollHeight, behavior: art });
     const unten = b.getBoundingClientRect().bottom - window.innerHeight;
     if (unten > 0) window.scrollBy({ top: unten + 8, behavior: art });
-  }, 150);
+  }, 400);   // nach der Einblend-Animation, sonst stimmt die Höhe noch nicht
 }
 
 function baoAbbrechen() {

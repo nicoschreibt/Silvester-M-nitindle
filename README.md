@@ -37,7 +37,7 @@ Die Rezepte stammen aus Fuchsia Dunlops Hunan-Kochbuch und «The Food of Taiwan�
 
 ## Die App: Rezept-Duelle
 
-Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer die Karte nach links wischt, wählt das linke Rezept, nach rechts das rechte. Rong Pu, der alte Meister unten links, erklärt das beim ersten Mal. Das Design folgt `vis/cd/corporate-design.md` (Werbeplakat Shanghai um 1900). «↶ Zurück» nimmt die letzte Wahl zurück. Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
+Auf dem Handy erscheinen immer zwei Rezepte derselben Kategorie nebeneinander. Wer die Karte nach links wischt, wählt das linke Rezept, nach rechts das rechte. Rong Pu, der alte Meister unten links, erklärt das beim ersten Mal. Das Design folgt `vis/cd/corporate-design.md` (Werbeplakat Shanghai um 1900). Jedes Rezept lässt sich mit «Rezept ansehen» vollständig lesen. Die Rangliste zeigt pro Kategorie, wie oft ein Rezept seine Duelle gewonnen hat, für alle zusammen oder nur für die eigenen Entscheidungen.
 
 Ziel ist das Silvestermenü: **2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse**. Die Stimmen aller Personen zählen zusammen. Ein Rezept scheidet aus, sobald es 2 Duelle verloren hat. Sind in einer Kategorie nur noch so viele Rezepte übrig, wie das Menü braucht, ist sie entschieden und es gibt dort keine Duelle mehr. Sind alle vier Kategorien entschieden, zeigt die App allen das fertige Menü. Für die ganze Gruppe braucht das rund 50 Duelle. Ziel und Regel stehen oben in `app/server.py` (`ZIEL`, `NIEDERLAGEN_BIS_AUS`).
 
