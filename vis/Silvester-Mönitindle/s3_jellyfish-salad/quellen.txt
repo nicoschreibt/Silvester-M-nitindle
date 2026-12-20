@@ -1,0 +1,3 @@
+01.jpg  <-  https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Chuka_kurage%28jellyfish%29_2014.jpg/1280px-Chuka_kurage%28jellyfish%29_2014.jpg
+02.jpg  <-  https://live.staticflickr.com/29/97026514_e80c590211_b.jpg
+03.jpg  <-  https://live.staticflickr.com/8449/8029476744_e8e38a2f9e_b.jpg
