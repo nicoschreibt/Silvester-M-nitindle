@@ -144,6 +144,31 @@ LOCK = threading.Lock()
 # Rezepte verteilt. Danach kann sie freiwillig weitermachen, bis sie alle Paare gesehen hat.
 
 ZIEL = {"Fleisch": 2, "Fisch": 1, "Tofu": 1, "Gemüse": 2}   # so viele kommen ins Menü (nur Anzeige)
+
+# Bei Punktegleichstand soll das Menü verschiedene Fleischsorten bekommen (nicht Poulet & Poulet)
+FLEISCHSORTE = {
+    "f4": "Poulet", "f5": "Poulet", "f8": "Poulet", "f13": "Poulet", "f14": "Poulet",
+    "f2": "Schwein", "f6": "Schwein", "f7": "Schwein", "f9": "Schwein", "f10": "Schwein",
+    "f12": "Schwein", "f16": "Schwein",
+    "f3": "Rind", "f11": "Rind", "f15": "Rind",
+}
+
+
+def vielfalt_bei_gleichstand(liste, ziel):
+    """Ordnet die Plätze bis `ziel` so, dass bei gleichen Punkten eine noch nicht
+    gewählte Fleischsorte vorgezogen wird. Echte Punktunterschiede bleiben bestehen."""
+    rest, neu = list(liste), []
+    while rest:
+        if len(neu) < ziel:
+            gewaehlt = {FLEISCHSORTE.get(e["id"]) for e in neu}
+            punkte = (rest[0]["quote"], rest[0]["siege"])
+            gleich = [e for e in rest if (e["quote"], e["siege"]) == punkte]
+            wahl = next((e for e in gleich if FLEISCHSORTE.get(e["id"]) not in gewaehlt), rest[0])
+        else:
+            wahl = rest[0]
+        rest.remove(wahl)
+        neu.append(wahl)
+    return neu
 DUELLE_PRO_PERSON = int(os.environ.get("DUELLE_PRO_PERSON", "25"))
 
 
@@ -200,6 +225,8 @@ def rangliste(person=None):
             # geglättete Siegquote: ein Rezept ohne Duelle steht bei 50 %
             liste.append({"id": r["id"], "siege": s, "duelle": d, "quote": (s + 1) / (d + 2)})
         liste.sort(key=lambda x: (-x["quote"], -x["siege"]))
+        if kat == "Fleisch":
+            liste = vielfalt_bei_gleichstand(liste, ZIEL[kat])
         for i, e in enumerate(liste):
             e["status"] = "vorne" if i < ZIEL[kat] and e["duelle"] else "drin"
         ergebnis[kat] = {"rezepte": liste, "ziel": ZIEL[kat]}
