@@ -10,5 +10,4 @@ Fehlt ein Foto, zeigt die App ein Emoji-Bild. Nach dem Hinzufügen den Dienst ne
 
 Nur Fotos verwenden, die wir verwenden dürfen: eigene Fotos oder Bilder mit freier Lizenz (z. B. Creative Commons von Flickr oder Wikimedia Commons). Für jedes fremde Foto die Quelle in `quellen.json` eintragen; die App zeigt sie im Rezeptblatt unter dem Bild an.
 
-- `f12.jpg`: https://www.flickr.com/photo.gne?id=4393337926 (über Openverse gefunden)
-- `f9.jpg`: https://www.flickr.com/photo.gne?id=4252346825 (über Openverse gefunden)
+Die aktuellen Rezeptfotos stammen aus `vis/mix_images/` (Datei `<id>_<name>.jpg` → hier `<id>.jpg`).
