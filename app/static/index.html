@@ -555,10 +555,19 @@ if (new URLSearchParams(location.search).has("neu")) { localStorage.removeItem(S
 let REZEPT = {}, START = null, person = localStorage.getItem(SPEICHER) || "";
 let duell = null, beschaeftigt = false, nurIch = false;
 
+// Abstimmungsschluss: Der Server entscheidet (er nimmt danach keine Stimmen mehr an), die Seite richtet sich danach.
+let ABSTIMMUNG_BIS = new Date("2026-12-28T23:59:59+01:00"), abstimmungGeschlossen = false;
+const abstimmungZu = () => abstimmungGeschlossen || Date.now() > ABSTIMMUNG_BIS;
+const SPRUCH = "Ein altes chinesisches Sprichwort sagt: Wer zu spät kommt, den bestraft das Leben!";
+
 async function api(pfad, daten) {
   const opt = daten ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) } : {};
   const r = await fetch(pfad, opt);
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fehler || "Serverfehler");
+  if (!r.ok) {
+    const f = await r.json().catch(() => ({}));
+    if (f.geschlossen) abstimmungGeschlossen = true;
+    throw new Error(f.fehler || "Serverfehler");
+  }
   return r.json();
 }
 
@@ -805,6 +814,11 @@ async function ladeDuell() {
 }
 
 async function starteDuelle() {
+  if (abstimmungZu()) {   // zu spät: direkt zum Menü, Rong Pu hat ein Sprichwort parat
+    await zeigeRangliste(true);
+    if (wenigBewegung) setTimeout(() => baoSagt(`Zu spät, {name}! Die Abstimmung ist geschlossen. ${SPRUCH}`, 9000), 700);
+    return;
+  }
   planeFunFact();
   zeige("duell");
   try { await ladeDuell(); } catch (e) { meldung(e.message); }
@@ -838,6 +852,7 @@ async function entscheide(seite) {
     }
   } catch (e) {
     meldung(e.message);
+    if (abstimmungZu()) return starteDuelle();
     zeigeDuell(duell);
   } finally {
     beschaeftigt = false;
@@ -939,7 +954,7 @@ async function rueckgaengig() {
     fertigZustand(false);
     zeigeDuell(r.duell);
     meldung("Letzte Wahl zurückgenommen");
-  } catch (e) { meldung(e.message); }
+  } catch (e) { meldung(e.message); if (abstimmungZu()) starteDuelle(); }
   finally { beschaeftigt = false; }
 }
 
@@ -1046,8 +1061,8 @@ function festmenue(d) {
   return punkte;
 }
 function festmenueHtml(punkte, verdeckt) {
-  return `<div class="festmenue"><h2>🎆 ${nurIch ? "Dein" : "Unser"} Silvestermenü 🎆</h2>
-    <p>${punkte.length} Gerichte: 2 Fleisch, 1 Fisch, 1 Tofu, 2 Gemüse</p>
+  return `<div class="festmenue"><h2>🎆 ${nurIch ? "Dein" : "Unser"} ${abstimmungZu() ? "" : "aktuelles "}Silvestermenü 🎆</h2>
+    <p>${abstimmungZu() ? "Die Abstimmung ist geschlossen" : "Stand jetzt, abgestimmt wird bis 28.12.2026, 23:59"} · ${punkte.length} Gerichte: 2 Fleisch, 1 Fisch, 1 Tofu, 2 Gemüse</p>
     <div class="menue festmenue-gitter">${punkte.map((p) => { const r = REZEPT[p.id]; return `
       <button class="menuepunkt${verdeckt ? " verdeckt" : ""}" data-kat="${esc(p.kat)}" data-rezept="${esc(p.id)}">
         ${bildHtml(r)}<span class="kat">${KAT_ZEICHEN[p.kat] || ""} ${esc(p.kat)}${p.von > 1 ? ` ${p.nr}` : ""}</span>
@@ -1056,6 +1071,7 @@ function festmenueHtml(punkte, verdeckt) {
 
 async function zeigeRangliste(mitShow = false) {
   zeige("rangliste");
+  if (abstimmungZu()) $("zumDuell").style.visibility = "hidden";   // abstimmen geht nicht mehr
   $("ranglisteInhalt").innerHTML = `<p class="leer">Lädt …</p>`;
   try {
     const d = await api(`api/rangliste${nurIch ? `?person=${encodeURIComponent(person)}` : ""}`);
@@ -1162,8 +1178,11 @@ async function menueShow(menue) {
     if (!lebt()) return;
     trompeten();
     baoJubelt();
-    baoSagt(`TARAAA! {name}, jetzt wird es feierlich! Aus allen Duellen entsteht das offizielle Silvestermenü: 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse. Wer am meisten Duelle gewinnt, kommt rein!`, 9000);
-    await pause(5200);
+    const zu = abstimmungZu();
+    baoSagt(zu
+      ? `TARAAA! Die Abstimmung ist geschlossen, {name}. ${SPRUCH} Und hier ist es: das offizielle Silvestermenü!`
+      : `TARAAA! {name}, jetzt wird es feierlich! Aus allen bisherigen Duellen entsteht das aktuelle Silvestermenü: 2 Fleisch, 1 Fisch, 1 Tofu und 2 Gemüse. Wer am meisten Duelle gewinnt, kommt rein!`, 9000);
+    await pause(zu ? 6500 : 5200);
     for (const [i, karte] of karten.entries()) {
       if (!lebt()) return;
       const p = menue[i], r = REZEPT[p.id];
@@ -1191,7 +1210,9 @@ async function menueShow(menue) {
       await pause(260);
     }
     baoJubelt();
-    baoSagt("Das ist das Menü! Feierlich beschlossen vom Zentralkomitee der Küche. Und nein, das ist keine Verhandlungssache! 🎆", 8000);
+    baoSagt(zu
+      ? "Das ist das Menü! Feierlich beschlossen vom Zentralkomitee der Küche. Und nein, das ist keine Verhandlungssache! 🎆"
+      : "Das ist das aktuelle Menü, Stand jetzt! Bis am 28.12.2026 um 23:59 kann sich noch alles ändern. Erst dann beschliesst das Zentralkomitee der Küche feierlich. 🎆", 8000);
   } finally {
     if (nr === showNr) { aufdecken(); bao.unterwegs = false; }
   }
@@ -1204,10 +1225,15 @@ $("filterIch").addEventListener("click", () => { nurIch = true; $("filterIch").c
 
 /* ---------- Rong Pu, der alte Meister (Variablen heissen noch «bao») ---------- */
 const BAO_TIPPS = {
-  name: [
-    "Willkommen im Club! Ich bin Rong Pu, der alte Meister dieser Küche. Wie heisst du?",
-    "Heute Nacht stellen wir das Silvestermenü zusammen. Du entscheidest immer zwischen zwei Gerichten.",
-  ],
+  get name() {   // bei jedem Aufruf neu, falls die Seite über den Abstimmungsschluss offen bleibt
+    return !abstimmungZu() ? [
+      "Willkommen im Club! Ich bin Rong Pu, der alte Meister dieser Küche. Abstimmen kannst du bis am 28.12.2026 um 23:59. Wie heisst du?",
+      "Gemeinsam stellen wir das Silvestermenü zusammen. Du entscheidest immer zwischen zwei Gerichten.",
+    ] : [
+      `Die Abstimmung lief bis am 28.12.2026 um 23:59. ${SPRUCH}`,
+      "Willkommen im Club! Ich bin Rong Pu, der alte Meister dieser Küche. Wie heisst du?",
+    ];
+  },
   duell: [
     "Hallo {name}! Zwei Rezepte, ein Duell: Wisch die Karte zu dem Rezept, das du lieber kochen würdest.",
     "Nach links wischen wählt das linke Rezept, nach rechts das rechte. Erscheint «✓ Das!», kannst du loslassen.",
@@ -1530,6 +1556,8 @@ function menueDemo() {
     const d = await api("api/start");
     d.rezepte.forEach((r) => (REZEPT[r.id] = r));
     START = d;
+    if (d.abstimmung_bis) ABSTIMMUNG_BIS = new Date(d.abstimmung_bis);
+    if (d.abstimmung_offen === false) abstimmungGeschlossen = true;
   } catch (e) { meldung("Server nicht erreichbar"); return; }
   if (new URLSearchParams(location.search).has("menu")) return menueDemo();
   if (person) starteDuelle(); else nameAnsicht();
