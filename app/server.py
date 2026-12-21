@@ -6,6 +6,8 @@ Nur Python-Standardbibliothek. Konfiguration über Umgebungsvariablen:
   PORT         (Standard 8080)
   DATA_DIR     Ordner für die SQLite-Datenbank (Standard: ./data neben dem Repo)
   REZEPTE_DIR  Ordner mit rezepte.csv und rezepte.md (Standard: Repo-Wurzel)
+  ABSTIMMUNG_BIS  Abstimmungsschluss als ISO-Zeit (Standard 2026-12-28T23:59:59+01:00);
+               danach nimmt der Server keine Stimmen mehr an
 """
 
 import csv
@@ -16,6 +18,7 @@ import re
 import sqlite3
 import threading
 import time
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import combinations
 from urllib.parse import parse_qs, urlparse
@@ -26,6 +29,11 @@ REZEPTE_DIR = os.environ.get("REZEPTE_DIR", REPO_DIR)
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(REPO_DIR, "data"))
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
+ABSTIMMUNG_BIS = datetime.fromisoformat(os.environ.get("ABSTIMMUNG_BIS", "2026-12-28T23:59:59+01:00"))
+
+
+def abstimmung_offen():
+    return time.time() <= ABSTIMMUNG_BIS.timestamp()
 
 KATEGORIEN = ["Fleisch", "Fisch", "Tofu", "Gemüse"]
 BILDER_DIR = os.path.join(APP_DIR, "static", "bilder")
@@ -248,7 +256,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/start":
             return self.sende(200, {"rezepte": REZEPTE, "kategorien": KATEGORIEN, "ziel": ZIEL,
                                     "duelle_pro_person": DUELLE_PRO_PERSON,
-                                    "paare_total": len(PAARE)})
+                                    "paare_total": len(PAARE),
+                                    "abstimmung_bis": ABSTIMMUNG_BIS.isoformat(),
+                                    "abstimmung_offen": abstimmung_offen()})
         if url.path == "/api/duell":
             person = gueltige_person(q.get("person"))
             if not person:
@@ -275,6 +285,9 @@ class Handler(BaseHTTPRequestHandler):
         person = gueltige_person(daten.get("person"))
         if not person:
             return self.sende(400, {"fehler": "Name fehlt"})
+
+        if url.path in ("/api/stimme", "/api/rueckgaengig") and not abstimmung_offen():
+            return self.sende(403, {"fehler": "Die Abstimmung ist geschlossen", "geschlossen": True})
 
         if url.path == "/api/stimme":
             x, y, gewinner = daten.get("links"), daten.get("rechts"), daten.get("gewinner")
